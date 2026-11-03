@@ -13,7 +13,8 @@ CP="/work/test-classes:/ofbiz/classes$(jars /ofbiz/lib)$(jars /tools/test-lib)"
 # Mockito's inline mock maker is loaded as an agent up front: attaching it at runtime
 # needs a writable /tmp, which this read-only container does not have.
 MOCK_AGENT="-javaagent:$(ls /tools/test-lib/byte-buddy-agent-*.jar)"
-SRC="/in/$(echo "$TEST_CLASS" | tr . /).java"
+IN_DIR="${IN_DIR:-/in}"
+SRC="$IN_DIR/$(echo "$TEST_CLASS" | tr . /).java"
 T_START=$(date +%s%N)
 TIMINGS=""
 mark() { now=$(date +%s%N); TIMINGS="$TIMINGS\"$1\": $(( (now - T_START) / 1000000 )),"; T_START=$now; }
@@ -33,7 +34,10 @@ case "$MODE" in
 esac
 
 : "${TARGET:?}"
-if javac -proc:none -nowarn -encoding UTF-8 -d /work/test-classes -cp "$CP" "$SRC" > /out/compile.log 2>&1; then
+# javac only requires a public class to match its file name, so a source declaring some
+# other class still compiles. Then nothing would run; treat it as a compile failure.
+CLASS_FILE="/work/test-classes/$(echo "$TEST_CLASS" | tr . /).class"
+if javac -proc:none -nowarn -encoding UTF-8 -d /work/test-classes -cp "$CP" "$SRC" > /out/compile.log 2>&1    && { [ -f "$CLASS_FILE" ] || { echo "error: $SRC does not declare class $TEST_CLASS" >> /out/compile.log; false; }; }; then
   touch /out/compile.ok
 else
   mark compile; finish; exit 0
@@ -72,7 +76,7 @@ mark jacoco
 
 java -cp "$(jars /tools/pit | cut -c2-):$CP" org.pitest.mutationtest.commandline.MutationCoverageReport \
     --reportDir /out/pit --targetClasses "$TARGET,$TARGET\$*" --targetTests "$TEST_CLASS" \
-    --sourceDirs /in --outputFormats XML --mutators DEFAULTS --threads 2 \
+    --sourceDirs "$IN_DIR" --outputFormats XML --mutators DEFAULTS --threads 2 \
     --timestampedReports=false --jvmArgs="$MOCK_AGENT" > /out/pit.log 2>&1 || echo "pit failed" >> /out/pit.log
 mark pit
 finish

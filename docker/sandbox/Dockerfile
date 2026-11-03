@@ -27,7 +27,7 @@ RUN set -eu; . /versions.env; \
 
 FROM eclipse-temurin:17.0.20_8-jdk-noble
 COPY --from=tools /tools /tools
-COPY run.sh /run.sh
-RUN chmod 0555 /run.sh && useradd --uid 10001 --no-create-home --home-dir /work sandbox
+COPY run.sh job.sh /
+RUN chmod 0555 /run.sh /job.sh && useradd --uid 10001 --no-create-home --home-dir /work sandbox
 USER 10001:10001
 ENTRYPOINT ["/bin/sh", "/run.sh"]

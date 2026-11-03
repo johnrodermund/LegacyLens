@@ -20,4 +20,10 @@ class LiteralOnly {
         UtilAccounting.isTaxPayment(null);
         assertEquals(1, 1);
     }
+
+    @Test
+    void negativeLiterals() throws Exception {
+        UtilAccounting.isTaxPayment(null);
+        assertEquals(-1, -1);
+    }
 }

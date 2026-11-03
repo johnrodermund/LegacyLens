@@ -51,6 +51,7 @@ class InspectorTest {
         Map<String, MethodReport> r = inspect("LiteralOnly");
         assertFalse(r.get("alwaysTrue").asserts(), "assertTrue(true) compares only a literal");
         assertFalse(r.get("oneEqualsOne").asserts(), "assertEquals(1, 1) compares only literals");
+        assertFalse(r.get("negativeLiterals").asserts(), "-1 is a unary minus on a literal");
     }
 
     @Test

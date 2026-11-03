@@ -22,9 +22,19 @@ finish() { printf '{%s"done": 0}\n' "$TIMINGS" > /out/timings.json; }
 
 case "$MODE" in
   inspect|prune)
-    if [ ! -f /tools/lens-guard.jar ]; then echo "lens-guard not built" >&2; exit 64; fi
+    # 69 (EX_UNAVAILABLE) is kept for this case; the runner turns it into a 503.
+    if [ ! -f /tools/lens-guard.jar ]; then echo "lens-guard not built" >&2; exit 69; fi
     if [ "$MODE" = inspect ]; then
-      java -jar /tools/lens-guard.jar inspect "$SRC" --target "${TARGET:?}" > /out/inspect.json
+      # Exit 2 means the source does not parse. Like a compile error, that is a result:
+      # the message goes to compile.log and there is no inspect.json.
+      rc=0
+      java -jar /tools/lens-guard.jar inspect "$SRC" --target "${TARGET:?}" \
+          > /out/inspect.json 2> /out/inspect.log || rc=$?
+      if [ "$rc" -eq 2 ]; then
+        rm -f /out/inspect.json; cp /out/inspect.log /out/compile.log
+      elif [ "$rc" -ne 0 ]; then
+        cat /out/inspect.log >&2; exit "$rc"
+      fi
     else
       java -jar /tools/lens-guard.jar prune "$SRC" --drop "${DROP:?}" > /out/pruned.java
     fi

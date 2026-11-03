@@ -25,8 +25,17 @@ RUN set -eu; . /versions.env; \
     mv /tools/jacoco/org.jacoco.agent-*-runtime.jar /tools/jacoco/jacocoagent.jar; \
     mv /tools/jacoco/org.jacoco.cli-*-nodeps.jar /tools/jacoco/jacococli.jar
 
+# lens-guard comes from the `lens-guard` build context (compose sets it; by hand:
+# `docker build --build-context lens-guard=lens-guard docker/sandbox`). Its tests run here.
+FROM maven:3.9.16-eclipse-temurin-17 AS guard
+WORKDIR /build
+COPY --from=lens-guard pom.xml ./
+COPY --from=lens-guard src ./src
+RUN --mount=type=cache,target=/root/.m2 mvn -q -B package
+
 FROM eclipse-temurin:17.0.20_8-jdk-noble
 COPY --from=tools /tools /tools
+COPY --from=guard /build/target/lens-guard.jar /tools/lens-guard.jar
 COPY run.sh job.sh /
 RUN chmod 0555 /run.sh /job.sh && useradd --uid 10001 --no-create-home --home-dir /work sandbox
 USER 10001:10001

@@ -47,7 +47,10 @@ services:
 
   # Build-only: compose builds the sandbox image, which the runner then starts itself.
   sandbox:
-    build: docker/sandbox
+    build:
+      context: docker/sandbox
+      additional_contexts:
+        lens-guard: ./lens-guard
     image: legacylens-sandbox:local
     entrypoint: ["true"]
 

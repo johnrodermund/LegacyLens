@@ -1,12 +1,13 @@
 """Talks to a running `runner` service: `docker compose up -d runner` first."""
 
+import json
 import os
 from pathlib import Path
 
 import pytest
 
 from legacy_lens.sandbox.client import RunnerClient
-from legacy_lens.sandbox.models import MeasureRequest, TestRequest
+from legacy_lens.sandbox.models import InspectRequest, MeasureRequest, TestRequest
 
 pytestmark = pytest.mark.docker
 
@@ -29,6 +30,22 @@ def test_spike_test_measures(runner):
     assert r.pit_mutations_xml and "KILLED" in r.pit_mutations_xml
     assert not r.timed_out
     assert r.manifest_before == r.manifest_after
+
+
+def test_spike_test_inspects(runner):
+    r = runner.inspect(InspectRequest(source=SPIKE, test_class=TEST_CLASS, target=TARGET))
+    report = json.loads(r.inspect_json)
+    assert report["testClass"] == TEST_CLASS
+    assert len(report["methods"]) == 2
+    assert all(m["asserts"] and m["callsTarget"] and m["bannedApis"] == [] for m in report["methods"])
+    assert r.manifest_before == r.manifest_after
+
+
+def test_unparseable_source_is_a_result(runner):
+    r = runner.inspect(InspectRequest(source="class Broken { void x( {", test_class=TEST_CLASS, target=TARGET))
+    assert r.inspect_json is None
+    assert not r.compiled
+    assert "does not parse" in r.compiler_output
 
 
 def test_class_name_mismatch_is_compile_error(runner):

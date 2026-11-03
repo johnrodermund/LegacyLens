@@ -20,7 +20,7 @@ log = logging.getLogger("runner")
 OFBIZ = Path(os.environ.get("LENS_OFBIZ_DIR", "/ofbiz"))
 SANDBOX_TIMEOUT_S = int(os.environ.get("LENS_SANDBOX_TIMEOUT_S", "120"))
 PIT_TIMEOUT_S = int(os.environ.get("LENS_PIT_TIMEOUT_S", "300"))
-LENS_GUARD_MISSING = b"64"
+LENS_GUARD_MISSING = b"69"  # run.sh exits 69 (EX_UNAVAILABLE) when the jar is missing
 
 app = FastAPI(title="legacy-lens runner")
 

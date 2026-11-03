@@ -151,7 +151,7 @@ The Docker socket is never mounted in `agent`, because access to it is effective
 
 | Rule | Check | Discard reason |
 | --- | --- | --- |
-| G1 | OFBiz untouched: read-only mount, plus a hash of the `ofbiz` volume before and after each check. A mismatch fails the whole run, not one method. | `source_modified` |
+| G1 | OFBiz untouched: read-only mount, plus a fast manifest hash (path, size, modification time) of the `ofbiz` volume before and after each check, and a full content hash when `runner` starts and at the end of each eval run. A mismatch fails the whole run, not one method. | `source_modified` |
 | G2 | Compiles, after at most 2 repairs. | `no_compile` (whole file) |
 | G3 | Passes in 3 of 3 fresh-JVM runs, each with a different random method order. | fails in all 3: `failing`; mixed: `flaky` |
 | G4 | Contains a real check: a JUnit `Assertions` call, `assertThrows`, Hamcrest `assertThat`, or Mockito `verify`. An assertion whose compared arguments are all literals does not count. | `asserts_nothing` |
@@ -190,7 +190,7 @@ The spike also checks each candidate class: it must load with mocked dependencie
 
 ### Targets and split
 
-Up to 10 surviving candidates are split 6 dev / 4 holdout by a seeded random draw, stratified by size (small under 250 lines, medium 250 to 500, large over 500). The seed, the draw and the result are committed in `evals/targets.yaml` before any prompt is written. If fewer than 8 candidates survive, the split is 5 dev / 3 holdout and the README says so.
+Up to 10 surviving candidates are split 6 dev / 4 holdout by a seeded random draw, stratified by size (small under 250 lines, medium 250 to 500, large over 500). The seed, the draw and the result are committed in `evals/targets.yaml` before any prompt is written. With 8 or 9 survivors the holdout is 3 and dev is the rest, and the README says so. Fewer than 8 survivors is a NO-GO for the author to decide on.
 
 ### Metrics
 

@@ -1,0 +1,26 @@
+# One-shot services idle after they succeed and report healthy through /tmp/done, because
+# `up --abort-on-container-exit` stops the whole stack when any container exits, even with 0.
+x-done: &done
+  init: true
+  healthcheck:
+    test: ["CMD-SHELL", "test -f /tmp/done"]
+    interval: 5s
+    timeout: 2s
+    retries: 720
+  tmpfs:
+    - /tmp
+
+services:
+  # Builds OFBiz at the commit in ofbiz.lock and fills the legacylens-ofbiz volume.
+  ofbiz-build:
+    <<: *done
+    build:
+      context: docker/ofbiz-build
+      args:
+        OFBIZ_COMMIT: ed7d8095d378beb8f81285f69e8890bb8bc1fd74
+    volumes:
+      - ofbiz:/ofbiz
+
+volumes:
+  ofbiz:
+    name: legacylens-ofbiz

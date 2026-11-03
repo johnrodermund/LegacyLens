@@ -1,0 +1,12 @@
+// Gradle init script, passed with --init-script, so no OFBiz file is changed.
+// Adds `exportLegacyLens`, which copies every jar on OFBiz's runtime classpath into
+// the folder named by -Plegacylens.out. Filtering out test libraries happens in the
+// Dockerfile, where the excluded list is written down.
+rootProject {
+    afterEvaluate {
+        tasks.register('exportLegacyLens', Copy) {
+            from configurations.runtimeClasspath
+            into providers.gradleProperty('legacylens.out')
+        }
+    }
+}

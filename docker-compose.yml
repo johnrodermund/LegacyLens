@@ -21,6 +21,19 @@ services:
     volumes:
       - ofbiz:/ofbiz
 
+  # Only started by `docker compose run --rm tests ...`, never by `up`.
+  tests:
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+    profiles: [tests]
+    volumes:
+      - ./src:/app/src
+      - ./tests:/app/tests
+      - ./evals:/app/evals
+      - ./docker-compose.yml:/app/docker-compose.yml:ro
+      - ./ofbiz.lock:/app/ofbiz.lock:ro
+
 volumes:
   ofbiz:
     name: legacylens-ofbiz

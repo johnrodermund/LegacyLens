@@ -1,0 +1,68 @@
+[
+  {
+    "fqcn": "org.apache.ofbiz.accounting.ledger.GeneralLedgerServices",
+    "lines": 80,
+    "mutants": 8,
+    "loads": true
+  },
+  {
+    "fqcn": "org.apache.ofbiz.accounting.period.PeriodServices",
+    "lines": 104,
+    "mutants": 10,
+    "loads": true
+  },
+  {
+    "fqcn": "org.apache.ofbiz.accounting.GlEvents",
+    "lines": 137,
+    "mutants": 27,
+    "loads": true
+  },
+  {
+    "fqcn": "org.apache.ofbiz.accounting.agreement.AgreementServices",
+    "lines": 184,
+    "mutants": 25,
+    "loads": true
+  },
+  {
+    "fqcn": "org.apache.ofbiz.accounting.payment.BillingAccountWorker",
+    "lines": 222,
+    "mutants": 25,
+    "loads": true
+  },
+  {
+    "fqcn": "org.apache.ofbiz.accounting.finaccount.FinAccountProductServices",
+    "lines": 276,
+    "mutants": 41,
+    "loads": true
+  },
+  {
+    "fqcn": "org.apache.ofbiz.accounting.util.UtilAccounting",
+    "lines": 330,
+    "mutants": 85,
+    "loads": true
+  },
+  {
+    "fqcn": "org.apache.ofbiz.accounting.payment.PaymentWorker",
+    "lines": 374,
+    "mutants": 75,
+    "loads": true
+  },
+  {
+    "fqcn": "org.apache.ofbiz.accounting.finaccount.FinAccountServices",
+    "lines": 571,
+    "mutants": 98,
+    "loads": true
+  },
+  {
+    "fqcn": "org.apache.ofbiz.accounting.tax.TaxAuthorityServices",
+    "lines": 772,
+    "mutants": 150,
+    "loads": true
+  },
+  {
+    "fqcn": "org.apache.ofbiz.accounting.invoice.InvoiceWorker",
+    "lines": 842,
+    "mutants": 136,
+    "loads": true
+  }
+]

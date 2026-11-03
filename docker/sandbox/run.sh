@@ -1,0 +1,78 @@
+#!/bin/sh
+# Runs inside one sandbox container. Input: the test source under /in. Output: /out.
+# MODE is inspect, prune, test or measure. A compile error is a result (exit 0 without
+# compile.ok); a non-zero exit means the sandbox itself failed.
+set -eu
+: "${MODE:?}" "${TEST_CLASS:?}"
+SEEDS="${SEEDS:-1 2 3}"
+mkdir -p /work/tmp /work/test-classes /out
+export JAVA_TOOL_OPTIONS="-Djava.io.tmpdir=/work/tmp -Duser.home=/work"
+# Jars are listed one by one: the JUnit console's --class-path does not expand `dir/*`.
+jars() { for j in "$1"/*.jar; do printf ':%s' "$j"; done; }
+CP="/work/test-classes:/ofbiz/classes$(jars /ofbiz/lib)$(jars /tools/test-lib)"
+# Mockito's inline mock maker is loaded as an agent up front: attaching it at runtime
+# needs a writable /tmp, which this read-only container does not have.
+MOCK_AGENT="-javaagent:$(ls /tools/test-lib/byte-buddy-agent-*.jar)"
+SRC="/in/$(echo "$TEST_CLASS" | tr . /).java"
+T_START=$(date +%s%N)
+TIMINGS=""
+mark() { now=$(date +%s%N); TIMINGS="$TIMINGS\"$1\": $(( (now - T_START) / 1000000 )),"; T_START=$now; }
+finish() { printf '{%s"done": 0}\n' "$TIMINGS" > /out/timings.json; }
+
+case "$MODE" in
+  inspect|prune)
+    if [ ! -f /tools/lens-guard.jar ]; then echo "lens-guard not built" >&2; exit 64; fi
+    if [ "$MODE" = inspect ]; then
+      java -jar /tools/lens-guard.jar inspect "$SRC" --target "${TARGET:?}" > /out/inspect.json
+    else
+      java -jar /tools/lens-guard.jar prune "$SRC" --drop "${DROP:?}" > /out/pruned.java
+    fi
+    mark "$MODE"; finish; exit 0 ;;
+  test|measure) ;;
+  *) echo "unknown MODE $MODE" >&2; exit 64 ;;
+esac
+
+: "${TARGET:?}"
+if javac -proc:none -nowarn -encoding UTF-8 -d /work/test-classes -cp "$CP" "$SRC" > /out/compile.log 2>&1; then
+  touch /out/compile.ok
+else
+  mark compile; finish; exit 0
+fi
+mark compile
+
+# One fresh JVM per seed, each with its own random method order. A failing test makes
+# the launcher exit 1, which is a result, so its exit code is ignored here.
+FIRST=1
+for seed in $SEEDS; do
+  AGENT=""
+  if [ "$MODE" = measure ] && [ "$FIRST" = 1 ]; then
+    AGENT="-javaagent:/tools/jacoco/jacocoagent.jar=destfile=/work/jacoco.exec,includes=${TARGET}*"
+  fi
+  java $MOCK_AGENT $AGENT -jar /tools/test-lib/junit-platform-console-standalone-*.jar execute \
+      --class-path "$CP" --select-class "$TEST_CLASS" --reports-dir "/out/junit-$seed" \
+      --disable-banner --details=none \
+      --config 'junit.jupiter.testmethod.order.default=org.junit.jupiter.api.MethodOrderer$Random' \
+      --config "junit.jupiter.execution.order.random.seed=$seed" > "/out/junit-$seed.log" 2>&1 || true
+  mark "run_$seed"
+  FIRST=0
+done
+[ "$MODE" = test ] && { finish; exit 0; }
+
+# Coverage of the target class and its nested classes only.
+PKG_DIR="/ofbiz/classes/$(echo "${TARGET%.*}" | tr . /)"
+SIMPLE="${TARGET##*.}"
+mkdir -p /work/target-classes
+cp "$PKG_DIR/$SIMPLE.class" /work/target-classes/
+find "$PKG_DIR" -maxdepth 1 -name "$SIMPLE\$*.class" -exec cp {} /work/target-classes/ \;
+if [ -f /work/jacoco.exec ]; then
+  java -jar /tools/jacoco/jacococli.jar report /work/jacoco.exec \
+      --classfiles /work/target-classes --xml /out/jacoco.xml > /out/jacoco.log 2>&1
+fi
+mark jacoco
+
+java -cp "$(jars /tools/pit | cut -c2-):$CP" org.pitest.mutationtest.commandline.MutationCoverageReport \
+    --reportDir /out/pit --targetClasses "$TARGET,$TARGET\$*" --targetTests "$TEST_CLASS" \
+    --sourceDirs /in --outputFormats XML --mutators DEFAULTS --threads 2 \
+    --timestampedReports=false --jvmArgs="$MOCK_AGENT" > /out/pit.log 2>&1 || echo "pit failed" >> /out/pit.log
+mark pit
+finish

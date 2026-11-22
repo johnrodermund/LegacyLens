@@ -40,7 +40,8 @@ import com.github.javaparser.ast.type.Type;
  */
 public class Inspector {
 
-    private static final Set<String> TEST_ANNOTATIONS = Set.of("Test", "ParameterizedTest", "RepeatedTest");
+    private static final Set<String> TEST_ANNOTATIONS = Set.of(
+            "Test", "ParameterizedTest", "RepeatedTest", "TestFactory", "TestTemplate");
 
     private static final Set<String> ASSERTIONS = Set.of(
             "assertEquals", "assertNotEquals", "assertTrue", "assertFalse", "assertNull", "assertNotNull",
@@ -106,7 +107,7 @@ public class Inspector {
                 .orElse(type);
     }
 
-    private static boolean isTest(MethodDeclaration m) {
+    static boolean isTest(MethodDeclaration m) {
         // getIdentifier() is the last part of the name, so @org.junit.jupiter.api.Test counts too.
         return m.getAnnotations().stream().anyMatch(a -> TEST_ANNOTATIONS.contains(a.getName().getIdentifier()));
     }

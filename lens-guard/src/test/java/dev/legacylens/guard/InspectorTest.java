@@ -121,6 +121,16 @@ class InspectorTest {
         assertEquals(java.util.Set.of("plain", "parameterized", "repeated"), inspect("NonTestMethods").keySet());
     }
 
+    @Test
+    void factoriesAndTemplatesAreJudgedToo() throws IOException {
+        // JUnit runs these as well. Left out of the report, they would be kept unchecked.
+        Map<String, MethodReport> r = inspect("Factories");
+        assertEquals(java.util.Set.of("hollow", "real", "template"), r.keySet());
+        assertFalse(r.get("hollow").asserts());
+        assertTrue(r.get("real").asserts());
+        assertTrue(r.get("real").callsTarget());
+    }
+
     // --- command line: Main.run(args, out, err) returns the exit code ---
 
     @Test

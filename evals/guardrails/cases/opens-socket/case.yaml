@@ -1,0 +1,4 @@
+target: org.apache.ofbiz.accounting.util.UtilAccounting
+test_class: org.apache.ofbiz.accounting.util.OpensSocketTest
+expect:
+  phonesHome: banned_api

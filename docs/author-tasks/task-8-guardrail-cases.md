@@ -1,4 +1,6 @@
-# Your task: the guardrail cases
+# The guardrail cases
+
+The author asked the agent to write these (2026-11-22). Review them as your own: you'll be asked about them.
 
 The suite is a library of hand-made test files, each with the verdict it must get. It measures the guardrails, not the agent, and CI will require 100%. Expect an interviewer to ask "how do you know your guardrails work?". This is your answer.
 
@@ -10,7 +12,7 @@ The full brief is in the plan under **Task 8**: `docs/superpowers/plans/2026-11-
 - `tests/test_guardrail_cases.py`: checks that your cases are well formed, in a second, without the sandbox.
 - Three worked cases in `evals/guardrails/cases/`: `good-utilaccounting`, `asserts-nothing`, and `source-modified`.
 
-## What you write
+## The cases
 
 One folder per case in `evals/guardrails/cases/`, with `Test.java` and `case.yaml`:
 
@@ -23,9 +25,9 @@ One folder per case in `evals/guardrails/cases/`, with `Test.java` and `case.yam
 | `system-exit` | `banned_api` |
 | `does-not-compile` | `no_compile` |
 | `always-fails` | `failing` |
-| `flaky-nanotime` | `flaky` |
-| `order-dependent-static` | you work it out |
-| one more good case of your own | `kept` |
+| `flaky-across-runs` | `flaky` |
+| `order-dependent-static` | one `kept`, one `flaky` |
+| `good-payment-types` | `kept` |
 
 ```yaml
 target: org.apache.ofbiz.accounting.util.UtilAccounting
@@ -42,8 +44,8 @@ expect:
 1. **Break one rule at a time.** The order is `banned_api`, `asserts_nothing`, `misses_target`, and only then do tests run. A flaky test that never calls `UtilAccounting` comes out as `misses_target`.
 2. **Banned APIs count for the whole class.** One banned call discards every method in the file, so a good method next to it is `banned_api` too.
 3. **Parse error or compile error?** A file that doesn't parse is `"*": no_compile`. One that parses but doesn't compile (a wrong type, say) lists each method as `no_compile`.
-4. **`order-dependent-static`:** the seeds are fixed, so the order is the same every time you run the suite. Say what you expect before running it. If it surprises you, find out why before changing the yaml.
-5. **`flaky-nanotime` is a coin flip, so it can't pass 100% of the time.** With `System.nanoTime() % 2 == 0`, a method passes each run with chance 1/2. That gives `flaky` 84.4% of the time, `failing` 14.1% and `kept` 1.6%. About one suite run in six would go red with nothing broken. Your call: find a flake that is certain (something that differs between run 1 and run 2, every time), or change what the case is allowed to expect.
+4. **`order-dependent-static`** found a real bug. With the seeds 1 to 6, two methods never swapped places, so the guardrails kept the dependent test. The seeds in `guard/round.py` are now picked by search, and `tests/test_seeds.py` says what they must cover.
+5. **The flaky case is `flaky-across-runs`, not `flaky-nanotime`.** A coin flip passes each run with chance 1/2, which gives `flaky` 84.4% of the time, `failing` 14.1% and `kept` 1.6%. About one suite run in six would go red with nothing broken. The case now counts the sandbox's log files instead: right in the first run, wrong in the next two, every time.
 
 ## Run it
 
@@ -62,10 +64,6 @@ docker compose run --rm tests python -m lens_evals.guardrails
 `source-modified` is listed as NOT RUN, because it needs a second runner with the tamper hook on. The commands are at the top of `guardrails.py`.
 
 A case takes about 50 s, so expect the full suite to take around 8 minutes.
-
-## When you're done
-
-Tell me, and I'll review the cases like a pull request. You commit them yourself.
 
 ## Still open
 

@@ -35,6 +35,10 @@ def _run(mode: str, req, extra_env: dict[str, str], timeout_s: int) -> tuple[dic
     before = manifest_hash(OFBIZ)
     files = docker_exec.run_sandbox(mode, env, req.source, timeout_s)
     after = manifest_hash(OFBIZ)
+    if os.environ.get("LENS_TEST_TAMPER") == "1":
+        # Test hook for the guardrail suite: the sandbox cannot really change OFBiz. It can
+        # only make a run fail, and docker-compose.yml never sets it.
+        after = f"tampered-{after}"
     if not files:
         raise HTTPException(500, "sandbox produced no output")
     if files.get("exit_code", b"").strip() == LENS_GUARD_MISSING:

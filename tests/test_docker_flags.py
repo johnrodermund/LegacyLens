@@ -38,3 +38,7 @@ def test_compose_commit_matches_lock():
     lock = (ROOT / "ofbiz.lock").read_text().strip()
     services = yaml.safe_load((ROOT / "docker-compose.yml").read_text())["services"]
     assert services["ofbiz-build"]["build"]["args"]["OFBIZ_COMMIT"] == lock
+
+
+def test_tamper_hook_is_not_set_in_compose():
+    assert "LENS_TEST_TAMPER" not in (ROOT / "docker-compose.yml").read_text()

@@ -1,0 +1,57 @@
+"""One guardrail round: a generated test file in, the methods worth keeping out."""
+
+from legacy_lens.guard.runs import classify_runs
+from legacy_lens.guard.static import static_discards
+from legacy_lens.guard.types import Discard, GuardOutcome, RunVerdict, SourceModified
+from legacy_lens.sandbox.client import Runner
+from legacy_lens.sandbox.models import InspectRequest, PruneRequest, TestRequest
+
+FIRST_SEEDS = [1, 2, 3]
+COMBINED_SEEDS = [4, 5, 6]
+MAX_COMBINED_RETRIES = 2
+
+
+def guard_round(source: str, test_class: str, target: str, runner: Runner) -> GuardOutcome:
+    """Runs the guardrails over one test file.
+
+    `kept_source` is always a source that passed a whole combined run as it stands, or None.
+    Raises SourceModified if the OFBiz volume changed during any sandbox call.
+    """
+    inspected = _call(runner.inspect, InspectRequest(source=source, test_class=test_class, target=target))
+    if inspected.inspect_json is None:
+        return GuardOutcome(None, [], {"*": Discard.NO_COMPILE})
+    names, discarded = static_discards(inspected.inspect_json)
+    to_prune = list(discarded)
+
+    # The first check sorts the methods. Whatever it drops changes what the rest run with, so the
+    # survivors must then pass together: one combined run, plus retries as more methods drop out.
+    for seeds in [FIRST_SEEDS] + [COMBINED_SEEDS] * (1 + MAX_COMBINED_RETRIES):
+        remaining = [n for n in names if n not in discarded]
+        if not remaining:
+            return GuardOutcome(None, [], discarded)
+        if to_prune:
+            source = _call(runner.prune,
+                           PruneRequest(source=source, test_class=test_class, drop=to_prune)).source
+        result = _call(runner.test,
+                       TestRequest(source=source, test_class=test_class, target=target, seeds=seeds))
+        if not result.compiled:
+            return GuardOutcome(None, [], discarded | dict.fromkeys(remaining, Discard.NO_COMPILE))
+
+        verdicts = classify_runs(result.junit_reports, remaining)
+        unstable = {n: Discard(v.value) for n, v in verdicts.items() if v is not RunVerdict.PASSED}
+        if not unstable and seeds == COMBINED_SEEDS:
+            return GuardOutcome(source, remaining, discarded)
+        discarded = discarded | unstable
+        to_prune = list(unstable)
+
+    # Still unstable after the last retry: no version of this class was ever seen to pass whole.
+    return GuardOutcome(None, [], dict.fromkeys(names, Discard.FLAKY) | discarded)
+
+
+def _call(fn, req):
+    """Makes one sandbox call and checks that OFBiz is untouched (G1). Every call goes through here."""
+    result = fn(req)
+    if result.manifest_before != result.manifest_after:
+        raise SourceModified(f"OFBiz changed during {fn.__name__}: "
+                             f"{result.manifest_before} -> {result.manifest_after}")
+    return result

@@ -102,3 +102,7 @@ def test_result_keys_equal_expected():
     # fooBar shares a prefix with foo, and extra was never asked about.
     runs = [report(("foo()", FAIL), ("fooBar()", PASS), ("extra()", PASS))] * 3
     assert classify_runs(runs, ["foo", "fooBar"]) == {"foo": FAILING, "fooBar": PASSED}
+
+
+def test_no_reports_is_failing():
+    assert classify_runs([], ["foo"]) == {"foo": FAILING}

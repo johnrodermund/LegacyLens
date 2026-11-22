@@ -3,7 +3,7 @@
 import pytest
 
 from fakes import NO_COMPILE, FakeRunner, inspect_json, method
-from legacy_lens.guard.round import guard_round
+from legacy_lens.guard.round import COMBINED_SEEDS, FIRST_SEEDS, guard_round
 from legacy_lens.guard.types import Discard, GuardOutcome, SourceModified
 
 
@@ -24,7 +24,8 @@ def test_clean_class_is_kept_whole():
 def test_combined_run_uses_new_seeds():
     r = FakeRunner(clean("a"), [{"a": "PPP"}] * 2)
     run(r, "a")
-    assert [detail for op, _, detail in r.calls if op == "test"] == [[1, 2, 3], [4, 5, 6]]
+    assert [detail for op, _, detail in r.calls if op == "test"] == [FIRST_SEEDS, COMBINED_SEEDS]
+    assert not set(FIRST_SEEDS) & set(COMBINED_SEEDS)
 
 
 def test_unparseable_source_is_no_compile():

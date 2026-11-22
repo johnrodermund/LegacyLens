@@ -6,8 +6,10 @@ from legacy_lens.guard.types import Discard, GuardOutcome, RunVerdict, SourceMod
 from legacy_lens.sandbox.client import Runner
 from legacy_lens.sandbox.models import InspectRequest, PruneRequest, TestRequest
 
-FIRST_SEEDS = [1, 2, 3]
-COMBINED_SEEDS = [4, 5, 6]
+# Picked by search, not by hand. Each set swaps every pair of methods in classes of up to 7, and
+# both together up to 12 (tests/test_seeds.py). Small seeds such as 1, 2, 3 hardly change the order.
+FIRST_SEEDS = [717175380, 450931487, 262913891]
+COMBINED_SEEDS = [833453931, 310389057, 260580624]
 MAX_COMBINED_RETRIES = 2
 
 

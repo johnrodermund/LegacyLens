@@ -42,11 +42,12 @@ class PruneResult(BaseModel):
 class TestRequest(_Source):
     __test__ = False  # not a pytest class
     target: str = Field(pattern=TEST_CLASS_PATTERN)
-    seeds: list[int] = Field(default=[1, 2, 3], min_length=1, max_length=5)
+    # Not 1, 2, 3: see tests/test_seeds.py.
+    seeds: list[int] = Field(default=[717175380, 450931487, 262913891], min_length=1, max_length=5)
 
 
 class MeasureRequest(TestRequest):
-    seeds: list[int] = Field(default=[11, 12, 13], min_length=1, max_length=5)
+    seeds: list[int] = Field(default=[789078793, 879450326, 634107106], min_length=1, max_length=5)
 
 
 class SandboxResult(BaseModel):

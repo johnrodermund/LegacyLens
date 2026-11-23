@@ -187,8 +187,9 @@ public class Inspector {
         private final Set<String> staticWildcards = new HashSet<>();
 
         Scope(CompilationUnit cu) {
+            // In source order, so `var b = a;` finds the type of a.
             for (VariableDeclarator v : cu.findAll(VariableDeclarator.class)) {
-                declare(v.getNameAsString(), declaredType(v));
+                variables.computeIfAbsent(v.getNameAsString(), k -> new HashSet<>()).addAll(declaredTypes(v));
             }
             for (Parameter p : cu.findAll(Parameter.class)) {
                 declare(p.getNameAsString(), simpleName(p.getType()));
@@ -210,15 +211,13 @@ public class Inspector {
             variables.computeIfAbsent(name, k -> new HashSet<>()).add(type);
         }
 
-        /** {@code var x = new T()} has no written type; take it from the initializer. */
-        private static String declaredType(VariableDeclarator v) {
-            if (v.getType().isVarType()) {
-                return v.getInitializer()
-                        .filter(Expression::isObjectCreationExpr)
-                        .map(init -> init.asObjectCreationExpr().getType().getNameAsString())
-                        .orElse("var");
+        /** {@code var x = ...} has no written type: guess it from the initializer, as for any expression. */
+        private Set<String> declaredTypes(VariableDeclarator v) {
+            if (!v.getType().isVarType()) {
+                return Set.of(simpleName(v.getType()));
             }
-            return simpleName(v.getType());
+            Set<String> guessed = v.getInitializer().map(this::typesOf).orElse(Set.of());
+            return guessed.isEmpty() ? Set.of("var") : guessed;
         }
 
         /** The classes a call may be made on. An unscoped call can come from a static import. */

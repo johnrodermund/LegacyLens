@@ -25,6 +25,7 @@ One folder per case in `evals/guardrails/cases/`, with `Test.java` and `case.yam
 | `system-exit` | `banned_api` |
 | `does-not-compile` | `no_compile` |
 | `always-fails` | `failing` |
+| `hangs` | `failing`, and its neighbour too: the killed run leaves no report |
 | `flaky-across-runs` | `flaky` |
 | `order-dependent-static` | one `kept`, one `flaky` |
 | `good-payment-types` | `kept` |
@@ -63,7 +64,7 @@ docker compose run --rm tests python -m lens_evals.guardrails
 
 `source-modified` is listed as NOT RUN, because it needs a second runner with the tamper hook on. The commands are at the top of `guardrails.py`.
 
-A case takes about 50 s, so expect the full suite to take around 8 minutes.
+A case that runs its tests takes about 50 s, and `hangs` about 2 minutes, so expect the full suite to take around 10 minutes. On a busy machine it can take twice that. `SandboxTimeout` means the machine was too slow to judge a case, not that the case is wrong.
 
 ## Still open
 

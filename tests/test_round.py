@@ -2,9 +2,9 @@
 
 import pytest
 
-from fakes import NO_COMPILE, FakeRunner, inspect_json, method
+from fakes import NO_COMPILE, TIMED_OUT, FakeRunner, inspect_json, method
 from legacy_lens.guard.round import COMBINED_SEEDS, FIRST_SEEDS, guard_round
-from legacy_lens.guard.types import Discard, GuardOutcome, SourceModified
+from legacy_lens.guard.types import Discard, GuardOutcome, SandboxTimeout, SourceModified
 
 
 def clean(*names: str) -> str:
@@ -152,3 +152,40 @@ def test_kept_plus_discarded_covers_every_method():
     outcome = run(r, "a b c d")
     assert sorted(outcome.kept + list(outcome.discarded)) == ["a", "b", "c", "d"]
     assert not set(outcome.kept) & set(outcome.discarded)
+
+
+# --- a slow machine is not a bad test ---
+
+def test_timed_out_check_is_tried_again():
+    r = FakeRunner(clean("a", "b"), [TIMED_OUT, {"a": "PPP", "b": "PPP"}, TIMED_OUT, {"a": "PPP", "b": "PPP"}])
+    assert run(r, "a b") == GuardOutcome("a b", ["a", "b"], {})
+
+
+def test_timed_out_twice_gives_no_verdict():
+    for script in ([TIMED_OUT, TIMED_OUT], [{"a": "PPP"}, TIMED_OUT, TIMED_OUT]):
+        r = FakeRunner(clean("a"), script)
+        with pytest.raises(SandboxTimeout, match="test"):
+            run(r, "a")
+        assert r.ops()[-2:] == ["test", "test"]
+
+
+def test_timed_out_inspect_is_not_no_compile():
+    r = FakeRunner(clean("a"), [{"a": "PPP"}] * 2, slow_inspects=1)
+    assert run(r, "a").kept == ["a"]
+    with pytest.raises(SandboxTimeout, match="inspect"):
+        run(FakeRunner(clean("a"), slow_inspects=2), "a")
+
+
+def test_hanging_run_is_still_a_failed_run():
+    # The sandbox stops a hanging run by itself: no report for it, but the check did not time out.
+    r = FakeRunner(clean("a", "b"), [{"a": "---", "b": "---"}])
+    assert run(r, "a b") == GuardOutcome(None, [], {"a": Discard.FAILING, "b": Discard.FAILING})
+    r = FakeRunner(clean("a", "b"), [{"a": "P-P", "b": "P-P"}])
+    assert run(r, "a b") == GuardOutcome(None, [], {"a": Discard.FLAKY, "b": Discard.FLAKY})
+
+
+def test_modified_source_beats_a_timeout():
+    r = FakeRunner(clean("a"), [TIMED_OUT, TIMED_OUT], tamper="test")
+    with pytest.raises(SourceModified):
+        run(r, "a")
+    assert r.ops().count("test") == 1

@@ -5,6 +5,7 @@
 set -eu
 : "${MODE:?}" "${TEST_CLASS:?}"
 SEEDS="${SEEDS:-1 2 3}"
+RUN_LIMIT_S="${RUN_LIMIT_S:-30}"
 mkdir -p /work/tmp /work/test-classes /out
 export JAVA_TOOL_OPTIONS="-Djava.io.tmpdir=/work/tmp -Duser.home=/work"
 # Jars are listed one by one: the JUnit console's --class-path does not expand `dir/*`.
@@ -17,7 +18,7 @@ IN_DIR="${IN_DIR:-/in}"
 SRC="$IN_DIR/$(echo "$TEST_CLASS" | tr . /).java"
 T_START=$(date +%s%N)
 TIMINGS=""
-mark() { now=$(date +%s%N); TIMINGS="$TIMINGS\"$1\": $(( (now - T_START) / 1000000 )),"; T_START=$now; }
+mark() { now=$(date +%s%N); LAST_MS=$(( (now - T_START) / 1000000 )); TIMINGS="$TIMINGS\"$1\": $LAST_MS,"; T_START=$now; }
 finish() { printf '{%s"done": 0}\n' "$TIMINGS" > /out/timings.json; }
 
 case "$MODE" in
@@ -54,6 +55,11 @@ else
 fi
 mark compile
 
+# A test run normally takes 1 to 2 s. One that hangs is killed by itself, so it costs its own
+# run and not the others. How long the compile just took says how slow this machine is now:
+# a run gets 10 times that if it is more, so a busy machine does not look like a hang.
+if [ $((LAST_MS / 100)) -gt "$RUN_LIMIT_S" ]; then RUN_LIMIT_S=$((LAST_MS / 100)); fi
+
 # One fresh JVM per seed, each with its own random method order. A failing test makes
 # the launcher exit 1, which is a result, so its exit code is ignored here.
 FIRST=1
@@ -62,7 +68,9 @@ for seed in $SEEDS; do
   if [ "$MODE" = measure ] && [ "$FIRST" = 1 ]; then
     AGENT="-javaagent:/tools/jacoco/jacocoagent.jar=destfile=/work/jacoco.exec,includes=${TARGET}*"
   fi
-  java $MOCK_AGENT $AGENT -jar /tools/test-lib/junit-platform-console-standalone-*.jar execute \
+  # --foreground keeps the JVM in this process group, which the overall limit kills as a whole.
+  timeout --foreground -s KILL "$RUN_LIMIT_S" \
+      java $MOCK_AGENT $AGENT -jar /tools/test-lib/junit-platform-console-standalone-*.jar execute \
       --class-path "$CP" --select-class "$TEST_CLASS" --reports-dir "/out/junit-$seed" \
       --disable-banner --details=none \
       --config 'junit.jupiter.testmethod.order.default=org.junit.jupiter.api.MethodOrderer$Random' \

@@ -5,6 +5,7 @@ import json
 from legacy_lens.sandbox.models import PruneResult, SandboxResult
 
 NO_COMPILE = "no compile"
+TIMED_OUT = "timed out"
 
 
 def method(name: str, *, asserts=True, calls_target=True, banned=()) -> dict:
@@ -19,19 +20,25 @@ def inspect_json(*methods: dict) -> str:
 class FakeRunner:
     """The "source" is just the method names, e.g. "a b c", so pruning is visible in it.
 
-    `tests` scripts one entry per `test` call: NO_COMPILE, or what each method did in each
-    run, e.g. {"a": "PPP", "b": "PFP"}. A call that isn't scripted, or whose source does
-    not hold exactly the scripted methods, fails the test.
+    `tests` scripts one entry per `test` call: NO_COMPILE, TIMED_OUT, or what each method did
+    in each run, e.g. {"a": "PPP", "b": "PFP"}; "-" is a run that left no report. A call that
+    isn't scripted, or whose source does not hold exactly the scripted methods, fails the test.
+    The first `slow_inspects` inspect calls time out.
     """
 
-    def __init__(self, inspect: str | None, tests=(), tamper: str | None = None, tamper_from: int = 1):
+    def __init__(self, inspect: str | None, tests=(), tamper: str | None = None, tamper_from: int = 1,
+                 slow_inspects: int = 0):
         self._inspect = inspect
+        self._slow_inspects = slow_inspects
         self._tests = list(tests)
         self._tamper, self._tamper_from = tamper, tamper_from
         self.calls: list[tuple] = []  # (operation, source, drop list or seeds)
 
     def inspect(self, req) -> SandboxResult:
         after = self._record("inspect", req.source, None)
+        if self._slow_inspects:
+            self._slow_inspects -= 1
+            return self._result(after, compiled=False, timed_out=True)
         return self._result(after, compiled=False, inspect_json=self._inspect)
 
     def prune(self, req) -> PruneResult:
@@ -48,6 +55,9 @@ class FakeRunner:
         script = self._tests.pop(0)
         if script == NO_COMPILE:
             return self._result(after, compiled=False, junit_reports=[None] * len(req.seeds))
+        if script == TIMED_OUT:  # some runs finished before the limit, as on a slow machine
+            report = _report(dict.fromkeys(req.source.split(), "P"))
+            return self._result(after, compiled=True, timed_out=True, junit_reports=[report, report, None])
         assert req.source.split() == list(script), "the tested source holds other methods than scripted"
         reports = [_report({n: runs[i] for n, runs in script.items()}) for i in range(len(req.seeds))]
         return self._result(after, compiled=True, junit_reports=reports)
@@ -74,7 +84,9 @@ class FakeRunner:
         return SandboxResult(**{**fields, **kw})
 
 
-def _report(outcomes: dict[str, str]) -> str:
+def _report(outcomes: dict[str, str]) -> str | None:
+    if "-" in outcomes.values():
+        return None
     cases = "".join(f'<testcase name="{n}()">{"" if o == "P" else "<failure/>"}</testcase>'
                     for n, o in outcomes.items())
     return f"<testsuite>{cases}</testsuite>"

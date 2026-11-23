@@ -28,6 +28,10 @@ class SourceModified(Exception):
     """The OFBiz volume changed during a sandbox call (G1). Fails the whole run."""
 
 
+class SandboxTimeout(Exception):
+    """The sandbox ran out of time, so there is no verdict. A hanging test does not do this: its run is stopped."""
+
+
 @dataclass(frozen=True)
 class GuardOutcome:
     """Result of one round. A whole-file discard uses the key "*" in `discarded`."""

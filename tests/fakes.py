@@ -23,14 +23,16 @@ class FakeRunner:
     `tests` scripts one entry per `test` call: NO_COMPILE, TIMED_OUT, or what each method did
     in each run, e.g. {"a": "PPP", "b": "PFP"}; "-" is a run that left no report. A call that
     isn't scripted, or whose source does not hold exactly the scripted methods, fails the test.
-    The first `slow_inspects` inspect calls time out.
+    The first `slow_inspects` inspect calls time out. `measure` scripts the measure calls:
+    TIMED_OUT, or the fields of the result.
     """
 
     def __init__(self, inspect: str | None, tests=(), tamper: str | None = None, tamper_from: int = 1,
-                 slow_inspects: int = 0):
+                 slow_inspects: int = 0, measure=()):
         self._inspect = inspect
         self._slow_inspects = slow_inspects
         self._tests = list(tests)
+        self._measure = list(measure)
         self._tamper, self._tamper_from = tamper, tamper_from
         self.calls: list[tuple] = []  # (operation, source, drop list or seeds)
 
@@ -63,7 +65,12 @@ class FakeRunner:
         return self._result(after, compiled=True, junit_reports=reports)
 
     def measure(self, req) -> SandboxResult:
-        raise AssertionError("guard_round must not measure")
+        after = self._record("measure", req.source, req.seeds)
+        assert self._measure, "measure was called more often than scripted"
+        script = self._measure.pop(0)
+        if script == TIMED_OUT:
+            return self._result(after, compiled=True, timed_out=True)
+        return self._result(after, **script)
 
     def ops(self) -> list[str]:
         return [c[0] for c in self.calls]

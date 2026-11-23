@@ -70,6 +70,7 @@ services:
       - ./docker-compose.yml:/app/docker-compose.yml:ro
       - ./ofbiz.lock:/app/ofbiz.lock:ro
       - ./spike:/app/spike:ro
+      - ./out:/out
 
 volumes:
   ofbiz:

@@ -1,5 +1,6 @@
 """HTTP client for the runner, and the protocol the guardrail code depends on."""
 
+import time
 from typing import Protocol
 
 import httpx
@@ -40,3 +41,16 @@ class RunnerClient:
         r = self._http.get("/full-hash")
         r.raise_for_status()
         return r.json()["content_hash"]
+
+
+def connect(url: str, wait_s: float = 300) -> RunnerClient:
+    """Waits for the runner: it hashes all of OFBiz before it listens, which can take minutes."""
+    deadline = time.monotonic() + wait_s
+    while True:
+        try:
+            httpx.get(f"{url}/health", timeout=5).raise_for_status()
+            return RunnerClient(url)
+        except httpx.HTTPError:
+            if time.monotonic() > deadline:
+                raise
+            time.sleep(1)

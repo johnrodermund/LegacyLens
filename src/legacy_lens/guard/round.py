@@ -21,7 +21,7 @@ def guard_round(source: str, test_class: str, target: str, runner: Runner) -> Gu
     Raises SourceModified if the OFBiz volume changed during any sandbox call, and SandboxTimeout
     if one kept running out of time: a slow machine must not turn into a verdict.
     """
-    inspected = _call(runner.inspect, InspectRequest(source=source, test_class=test_class, target=target))
+    inspected = call_sandbox(runner.inspect, InspectRequest(source=source, test_class=test_class, target=target))
     if inspected.inspect_json is None:
         return GuardOutcome(None, [], {"*": Discard.NO_COMPILE})
     names, discarded = static_discards(inspected.inspect_json)
@@ -34,10 +34,10 @@ def guard_round(source: str, test_class: str, target: str, runner: Runner) -> Gu
         if not remaining:
             return GuardOutcome(None, [], discarded)
         if to_prune:
-            source = _call(runner.prune,
-                           PruneRequest(source=source, test_class=test_class, drop=to_prune)).source
-        result = _call(runner.test,
-                       TestRequest(source=source, test_class=test_class, target=target, seeds=seeds))
+            source = call_sandbox(runner.prune,
+                                  PruneRequest(source=source, test_class=test_class, drop=to_prune)).source
+        result = call_sandbox(runner.test,
+                              TestRequest(source=source, test_class=test_class, target=target, seeds=seeds))
         if not result.compiled:
             return GuardOutcome(None, [], discarded | dict.fromkeys(remaining, Discard.NO_COMPILE))
 
@@ -52,7 +52,7 @@ def guard_round(source: str, test_class: str, target: str, runner: Runner) -> Gu
     return GuardOutcome(None, [], dict.fromkeys(names, Discard.FLAKY) | discarded)
 
 
-def _call(fn, req):
+def call_sandbox(fn, req):
     """Makes one sandbox call and checks that OFBiz is untouched (G1). Every call goes through here."""
     for _ in range(ATTEMPTS):
         result = fn(req)

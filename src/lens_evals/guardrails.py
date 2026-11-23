@@ -20,12 +20,11 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-import httpx
 import yaml
 
 from legacy_lens.guard.round import guard_round
 from legacy_lens.guard.types import Discard, SourceModified
-from legacy_lens.sandbox.client import Runner, RunnerClient
+from legacy_lens.sandbox.client import Runner, connect
 
 CASES_DIR = Path(__file__).resolve().parents[2] / "evals" / "guardrails" / "cases"
 KEPT = "kept"
@@ -101,23 +100,10 @@ def run_suite(cases: list[Case], runner: Runner, tampered: Runner | None = None)
     return 0 if passed and not failed else 1
 
 
-def _connect(url: str, wait_s: float = 300) -> RunnerClient:
-    """Waits for the runner: it hashes all of OFBiz before it listens, which can take minutes."""
-    deadline = time.monotonic() + wait_s
-    while True:
-        try:
-            httpx.get(f"{url}/health", timeout=5).raise_for_status()
-            return RunnerClient(url)
-        except httpx.HTTPError:
-            if time.monotonic() > deadline:
-                raise
-            time.sleep(1)
-
-
 def main() -> int:
-    runner = _connect(os.environ.get("LENS_RUNNER_URL", "http://runner:8080"))
+    runner = connect(os.environ.get("LENS_RUNNER_URL", "http://runner:8080"))
     tampered_url = os.environ.get("LENS_TAMPERED_RUNNER_URL")
-    return run_suite(load_cases(), runner, _connect(tampered_url) if tampered_url else None)
+    return run_suite(load_cases(), runner, connect(tampered_url) if tampered_url else None)
 
 
 if __name__ == "__main__":

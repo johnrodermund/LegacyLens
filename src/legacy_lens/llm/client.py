@@ -123,6 +123,20 @@ def _retry_after(headers: Any) -> float | None:
 _KEEP_CONTENT = ("thinking", "redacted_thinking", "fallback")
 
 
+def traced(client: Any) -> Any:
+    """The SDK client wrapped for LangSmith when tracing is on (LANGSMITH_TRACING=true and
+    LANGSMITH_API_KEY set in the environment), else unchanged. A trace holds the request's
+    arguments and the reply, prompts included, but no HTTP headers, so never the API key.
+    Replayed calls never reach the SDK and are not traced here."""
+    from langsmith.utils import tracing_is_enabled
+
+    if not tracing_is_enabled():
+        return client
+    from langsmith.wrappers import wrap_anthropic
+
+    return wrap_anthropic(client, chat_name="anthropic")
+
+
 class AnthropicProvider:
     """Calls the Messages API. Construction needs credentials; replay never builds one.
     ``client`` is for tests: anything with ``beta.messages.create``."""
@@ -133,7 +147,8 @@ class AnthropicProvider:
         self._anthropic = anthropic
         # Retries are owned by ModelClient, so the SDK's own are off. The key comes from
         # the environment (ANTHROPIC_API_KEY) and is never passed through this code.
-        self._client = client if client is not None else anthropic.Anthropic(max_retries=0)
+        self._client = client if client is not None else traced(
+            anthropic.Anthropic(max_retries=0))
 
     def complete(self, req: ModelRequest) -> ModelResponse:
         a = self._anthropic

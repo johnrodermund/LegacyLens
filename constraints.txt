@@ -9,6 +9,7 @@ anyio==4.16.0
     #   anthropic
     #   httpx
     #   httpx2
+    #   langsmith
     #   starlette
 certifi==2026.10.23
     # via
@@ -19,6 +20,8 @@ charset-normalizer==3.5.2
     # via requests
 click==8.5.0
     # via uvicorn
+distro==1.9.0
+    # via langsmith
 docker==7.2.0
     # via legacy-lens (pyproject.toml)
 docstring-parser==0.18.0
@@ -37,7 +40,9 @@ httpcore2==2.16.2
 httpx==0.28.1
     # via legacy-lens (pyproject.toml)
 httpx2==2.16.2
-    # via anthropic
+    # via
+    #   anthropic
+    #   langsmith
 idna==3.20
     # via
     #   anyio
@@ -48,12 +53,18 @@ iniconfig==2.3.1
     # via pytest
 jiter==0.19.0
     # via anthropic
+langsmith==0.16.0
+    # via legacy-lens (pyproject.toml)
 opentelemetry-api==1.45.2
     # via
     #   anthropic
     #   fastapi
+orjson==3.13.0
+    # via langsmith
 packaging==26.3
-    # via pytest
+    # via
+    #   langsmith
+    #   pytest
 pluggy==1.7.0
     # via pytest
 pydantic==2.14.2
@@ -61,6 +72,7 @@ pydantic==2.14.2
     #   legacy-lens (pyproject.toml)
     #   anthropic
     #   fastapi
+    #   langsmith
 pydantic-core==2.50.2
     # via pydantic
 pygments==2.21.0
@@ -70,9 +82,16 @@ pytest==9.2.0
 pyyaml==6.0.3
     # via legacy-lens (pyproject.toml)
 requests==2.34.2
-    # via docker
+    # via
+    #   docker
+    #   langsmith
+    #   requests-toolbelt
+requests-toolbelt==1.0.0
+    # via langsmith
 sniffio==1.3.1
-    # via anthropic
+    # via
+    #   anthropic
+    #   langsmith
 starlette==1.10.0
     # via fastapi
 truststore==0.10.5
@@ -85,6 +104,7 @@ typing-extensions==4.16.0
     #   anyio
     #   fastapi
     #   httpx2
+    #   langsmith
     #   opentelemetry-api
     #   pydantic
     #   pydantic-core
@@ -98,5 +118,13 @@ urllib3==2.8.0
     # via
     #   docker
     #   requests
+uuid-utils==0.19.0
+    # via langsmith
 uvicorn==0.54.0
     # via legacy-lens (pyproject.toml)
+websockets==17.4
+    # via langsmith
+xxhash==4.1.0
+    # via langsmith
+zstandard==0.25.0
+    # via langsmith

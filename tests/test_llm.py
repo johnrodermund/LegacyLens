@@ -288,3 +288,20 @@ def test_api_errors_map_to_transient_or_raise():
         request=httpx2.Request("POST", "https://api.anthropic.com/v1/messages"))
     with pytest.raises(TransientProviderError):
         AnthropicProvider(client=Raises(conn)).complete(req())
+
+
+def test_langsmith_wraps_the_sdk_only_when_tracing_is_on(monkeypatch):
+    import anthropic
+
+    from legacy_lens.llm.client import traced
+
+    for var in ("LANGSMITH_TRACING", "LANGSMITH_TRACING_V2", "LANGCHAIN_TRACING",
+                "LANGCHAIN_TRACING_V2"):
+        monkeypatch.delenv(var, raising=False)
+    plain = anthropic.Anthropic(api_key="sk-test", max_retries=0)
+    original = plain.beta.messages.create
+    assert traced(plain).beta.messages.create == original
+    monkeypatch.setenv("LANGSMITH_TRACING", "true")
+    wrapped = traced(anthropic.Anthropic(api_key="sk-test", max_retries=0))
+    assert wrapped.beta.messages.create != original
+    assert getattr(wrapped.beta.messages.create, "__wrapped__", None) is not None

@@ -17,6 +17,7 @@ MOCK_AGENT="-javaagent:$(ls /tools/test-lib/byte-buddy-agent-*.jar)"
 IN_DIR="${IN_DIR:-/in}"
 SRC="$IN_DIR/$(echo "$TEST_CLASS" | tr . /).java"
 T_START=$(date +%s%N)
+T0=$T_START
 TIMINGS=""
 mark() { now=$(date +%s%N); LAST_MS=$(( (now - T_START) / 1000000 )); TIMINGS="$TIMINGS\"$1\": $LAST_MS,"; T_START=$now; }
 finish() { printf '{%s"done": 0}\n' "$TIMINGS" > /out/timings.json; }
@@ -49,6 +50,18 @@ esac
 # other class still compiles. Then nothing would run; treat it as a compile failure.
 CLASS_FILE="/work/test-classes/$(echo "$TEST_CLASS" | tr . /).class"
 if javac -proc:none -nowarn -encoding UTF-8 -d /work/test-classes -cp "$CP" "$SRC" > /out/compile.log 2>&1    && { [ -f "$CLASS_FILE" ] || { echo "error: $SRC does not declare class $TEST_CLASS" >> /out/compile.log; false; }; }; then
+  # Every class the file declares lands first on the classpath. One with the name of an OFBiz
+  # class would replace it, and the tests would pass against the copy.
+  SHADOW=0
+  for c in $(cd /work/test-classes && find . -name '*.class'); do
+    c=${c#./}
+    if [ -e "/ofbiz/classes/$c" ]; then
+      echo "error: the file declares $c, which would replace OFBiz's own class" >> /out/compile.log
+      SHADOW=1
+    fi
+  done
+fi
+if [ -f "$CLASS_FILE" ] && [ "${SHADOW:-1}" = 0 ]; then
   touch /out/compile.ok
 else
   mark compile; finish; exit 0
@@ -59,6 +72,11 @@ mark compile
 # run and not the others. How long the compile just took says how slow this machine is now:
 # a run gets 10 times that if it is more, so a busy machine does not look like a hang.
 if [ $((LAST_MS / 100)) -gt "$RUN_LIMIT_S" ]; then RUN_LIMIT_S=$((LAST_MS / 100)); fi
+# But every run must fit in the time left, or a hang would end as a timeout and not a verdict.
+N_RUNS=$(echo $SEEDS | wc -w)
+LEFT_MS=$(( ${LENS_TIMEOUT_S:-120} * 1000 - ($(date +%s%N) - T0) / 1000000 - 10000 ))
+FITS_S=$(( LEFT_MS / N_RUNS / 1000 ))
+if [ "$FITS_S" -lt "$RUN_LIMIT_S" ]; then RUN_LIMIT_S=$(( FITS_S > 1 ? FITS_S : 1 )); fi
 
 # One fresh JVM per seed, each with its own random method order. A failing test makes
 # the launcher exit 1, which is a result, so its exit code is ignored here.

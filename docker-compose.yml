@@ -28,7 +28,7 @@ services:
       dockerfile: docker/app/Dockerfile
     command: ["uvicorn", "legacy_lens.sandbox.runner_app:app", "--host", "0.0.0.0", "--port", "8080"]
     environment:
-      LENS_SANDBOX_TIMEOUT_S: ${LENS_SANDBOX_TIMEOUT_S:-120}
+      LENS_SANDBOX_TIMEOUT_S: ${LENS_SANDBOX_TIMEOUT_S:-300}
       LENS_PIT_TIMEOUT_S: ${LENS_PIT_TIMEOUT_S:-300}
     depends_on:
       ofbiz-build:
@@ -62,7 +62,7 @@ services:
     profiles: [tests]
     environment:
       LENS_RUNNER_URL: http://runner:8080
-      LENS_SANDBOX_TIMEOUT_S: ${LENS_SANDBOX_TIMEOUT_S:-120}
+      LENS_SANDBOX_TIMEOUT_S: ${LENS_SANDBOX_TIMEOUT_S:-300}
     volumes:
       - ./src:/app/src
       - ./tests:/app/tests

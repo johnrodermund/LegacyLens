@@ -14,6 +14,10 @@ What each setting stops (these lines are part of the guardrail, so read them as 
 - security_opt no-new-privileges   setuid binaries can't raise privileges.
 - user="10001:10001"      runs as an unprivileged user, never root.
 Plus a time limit inside the container (job.sh) and a hard kill here as a backstop.
+
+What it does not stop: the tests run as the same user as the tools, so a test written to
+cheat could overwrite its own JUnit report in /out (a shutdown hook, say). The guardrails
+assume tests that are wrong by mistake, not on purpose. Banning such tricks is G6's job.
 """
 
 import base64

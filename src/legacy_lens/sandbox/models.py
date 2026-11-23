@@ -1,6 +1,6 @@
 """Request and result types shared by the runner service and its client."""
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 # A test class is a package plus a capitalised simple name. Checked before the name is
 # used to build a path, so request text never reaches the filesystem unchecked.
@@ -15,8 +15,19 @@ class _Source(BaseModel):
     test_class: str = Field(pattern=TEST_CLASS_PATTERN)
 
 
-class InspectRequest(_Source):
+class _Targeted(_Source):
     target: str = Field(pattern=TEST_CLASS_PATTERN)
+
+    @model_validator(mode="after")
+    def _not_the_target(self):
+        # The file would then be compiled in place of the class it is meant to test.
+        if self.test_class == self.target:
+            raise ValueError("test_class must not be the target")
+        return self
+
+
+class InspectRequest(_Targeted):
+    pass
 
 
 class PruneRequest(_Source):
@@ -39,9 +50,8 @@ class PruneResult(BaseModel):
     manifest_after: str
 
 
-class TestRequest(_Source):
+class TestRequest(_Targeted):
     __test__ = False  # not a pytest class
-    target: str = Field(pattern=TEST_CLASS_PATTERN)
     # Not 1, 2, 3: see tests/test_seeds.py.
     seeds: list[int] = Field(default=[717175380, 450931487, 262913891], min_length=1, max_length=5)
 

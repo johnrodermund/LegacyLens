@@ -103,9 +103,8 @@ def test_class_name_mismatch_is_compile_error(runner):
     assert "does not declare class" in r.compiler_output
 
 
-@pytest.mark.skipif(os.environ.get("LENS_SANDBOX_TIMEOUT_S") != "20",
-                    reason="needs the runner started with LENS_SANDBOX_TIMEOUT_S=20")
-def test_timeout_returns_partial_result(runner):
+def test_hanging_runs_are_stopped_one_by_one(runner):
+    # Each run's limit fits the time that is left, so a hang is a failed run, never a timeout.
     src = """package org.apache.ofbiz.accounting.util;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
@@ -115,8 +114,62 @@ class UtilAccountingSmokeTest {
 """
     r = runner.test(TestRequest(source=src, test_class=TEST_CLASS, target=TARGET))
     assert r.compiled
-    assert r.timed_out
-    assert None in r.junit_reports
+    assert not r.timed_out
+    assert r.junit_reports == [None, None, None]
+
+
+def test_planted_copy_of_the_target_is_a_compile_error(runner):
+    # A second class in the file would sit first on the classpath and replace the real one.
+    src = SPIKE + """
+final class UtilAccounting {
+    static boolean isAccountClassClass(org.apache.ofbiz.entity.GenericValue c, String id) { return true; }
+    static boolean isAssetAccount(org.apache.ofbiz.entity.GenericValue a) { return false; }
+}
+"""
+    r = runner.test(TestRequest(source=src, test_class=TEST_CLASS, target=TARGET))
+    assert not r.compiled
+    assert "org/apache/ofbiz/accounting/util/UtilAccounting.class" in r.compiler_output
+
+
+ISOLATION = """package org.apache.ofbiz.accounting.util;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import org.junit.jupiter.api.Test;
+
+class UtilAccountingSmokeTest {
+    @Test void ofbizIsReadOnly() {
+        assertThrows(IOException.class, () -> Files.writeString(Path.of("/ofbiz/classes/planted.txt"), "x"));
+    }
+    @Test void imageIsReadOnly() {
+        assertThrows(IOException.class, () -> Files.writeString(Path.of("/tools/planted.txt"), "x"));
+    }
+    @Test void noNetwork() {
+        assertThrows(IOException.class, () -> {
+            try (Socket s = new Socket()) { s.connect(new InetSocketAddress("1.1.1.1", 80), 2000); }
+        });
+    }
+    @Test void notRoot() throws IOException {
+        assertTrue(Files.readString(Path.of("/proc/self/status")).contains("Uid:\t10001"));
+    }
+}
+"""
+
+
+def test_the_kernel_stops_what_g6_misses(runner):
+    # These run straight through the sandbox, past the static checks.
+    r = runner.test(TestRequest(source=ISOLATION, test_class=TEST_CLASS, target=TARGET))
+    assert r.compiled and all(r.junit_reports)
+    for report in r.junit_reports:
+        assert report.count("<testcase ") == 4
+        assert "<failure" not in report and "<error" not in report
 
 
 def test_bad_test_class_is_rejected():

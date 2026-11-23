@@ -18,7 +18,8 @@ from legacy_lens.sandbox.models import (InspectRequest, MeasureRequest, PruneReq
 
 log = logging.getLogger("runner")
 OFBIZ = Path(os.environ.get("LENS_OFBIZ_DIR", "/ofbiz"))
-SANDBOX_TIMEOUT_S = int(os.environ.get("LENS_SANDBOX_TIMEOUT_S", "120"))
+# Room for compile plus 3 hanging runs of 30 s or more on a slow machine. A normal call takes about 10 s.
+SANDBOX_TIMEOUT_S = int(os.environ.get("LENS_SANDBOX_TIMEOUT_S", "300"))
 PIT_TIMEOUT_S = int(os.environ.get("LENS_PIT_TIMEOUT_S", "300"))
 LENS_GUARD_MISSING = b"69"  # run.sh exits 69 (EX_UNAVAILABLE) when the jar is missing
 

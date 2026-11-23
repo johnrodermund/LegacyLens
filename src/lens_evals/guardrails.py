@@ -101,8 +101,8 @@ def run_suite(cases: list[Case], runner: Runner, tampered: Runner | None = None)
     return 0 if passed and not failed else 1
 
 
-def _connect(url: str, wait_s: float = 60) -> RunnerClient:
-    """Waits for the runner: `up -d` and `run -d` return before it listens."""
+def _connect(url: str, wait_s: float = 300) -> RunnerClient:
+    """Waits for the runner: it hashes all of OFBiz before it listens, which can take minutes."""
     deadline = time.monotonic() + wait_s
     while True:
         try:

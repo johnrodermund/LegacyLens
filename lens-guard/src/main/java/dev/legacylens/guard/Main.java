@@ -20,6 +20,7 @@ import com.github.javaparser.ast.CompilationUnit;
 /**
  * {@code java -jar lens-guard.jar inspect <file> --target <FQCN>} prints a JSON report.
  * {@code java -jar lens-guard.jar prune <file> --drop m1,m2} prints the source without those test methods.
+ * {@code java -jar lens-guard.jar merge <base> --add <extra>} prints base with extra's test methods added.
  * Exit codes: 0 result on stdout, 2 the source does not parse, 64 bad usage (sysexits EX_USAGE).
  */
 public final class Main {
@@ -30,7 +31,8 @@ public final class Main {
 
     private static final String USAGE_TEXT = """
             usage: lens-guard inspect <file> --target <FQCN>
-                   lens-guard prune <file> --drop <method>[,<method>...]""";
+                   lens-guard prune <file> --drop <method>[,<method>...]
+                   lens-guard merge <base> --add <extra>""";
 
     private Main() {}
 
@@ -43,21 +45,29 @@ public final class Main {
     /** Returns the exit code instead of exiting, so tests can call it. */
     static int run(String[] args, PrintStream out, PrintStream err) {
         String command = args.length == 4 ? args[0] + " " + args[2] : "";
-        if (!command.equals("inspect --target") && !command.equals("prune --drop")) {
+        if (!command.equals("inspect --target") && !command.equals("prune --drop")
+                && !command.equals("merge --add")) {
             err.println(USAGE_TEXT);
             return USAGE;
         }
         String source;
+        String extra = null;
         try {
-            source = Files.readString(Path.of(args[1]), StandardCharsets.UTF_8);
+            source = read(args[1]);
+            if (args[0].equals("merge")) {
+                extra = read(args[3]);
+            }
         } catch (IOException e) {
-            err.println("cannot read " + args[1] + ": " + e);
+            err.println("cannot read: " + e);
             return USAGE;
         }
 
         try {
             if (args[0].equals("inspect")) {
                 out.println(inspect(source, args[3]));
+            } else if (args[0].equals("merge")) {
+                out.print(new Merger().merge(source, extra));
+                out.flush();
             } else {
                 out.print(new Pruner().prune(source, Set.copyOf(List.of(args[3].split(",")))));
                 out.flush();
@@ -70,6 +80,10 @@ public final class Main {
             err.println(e.getMessage());
             return USAGE;
         }
+    }
+
+    private static String read(String path) throws IOException {
+        return Files.readString(Path.of(path), StandardCharsets.UTF_8);
     }
 
     private static String inspect(String source, String target) {

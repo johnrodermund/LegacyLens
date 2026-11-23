@@ -82,6 +82,9 @@ class _Timed:
     def prune(self, req):
         return self._time("prune", req)
 
+    def merge(self, req):
+        return self._time("merge", req)
+
     def test(self, req):
         return self._time("test", req)
 

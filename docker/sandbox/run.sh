@@ -1,6 +1,6 @@
 #!/bin/sh
 # Runs inside one sandbox container. Input: the test source under /in. Output: /out.
-# MODE is inspect, prune, test or measure. A compile error is a result (exit 0 without
+# MODE is inspect, prune, merge, test or measure. A compile error is a result (exit 0 without
 # compile.ok); a non-zero exit means the sandbox itself failed.
 set -eu
 : "${MODE:?}" "${TEST_CLASS:?}"
@@ -23,7 +23,7 @@ mark() { now=$(date +%s%N); LAST_MS=$(( (now - T_START) / 1000000 )); TIMINGS="$
 finish() { printf '{%s"done": 0}\n' "$TIMINGS" > /out/timings.json; }
 
 case "$MODE" in
-  inspect|prune)
+  inspect|prune|merge)
     # 69 (EX_UNAVAILABLE) is kept for this case; the runner turns it into a 503.
     if [ ! -f /tools/lens-guard.jar ]; then echo "lens-guard not built" >&2; exit 69; fi
     if [ "$MODE" = inspect ]; then
@@ -36,6 +36,16 @@ case "$MODE" in
         rm -f /out/inspect.json; cp /out/inspect.log /out/compile.log
       elif [ "$rc" -ne 0 ]; then
         cat /out/inspect.log >&2; exit "$rc"
+      fi
+    elif [ "$MODE" = merge ]; then
+      # Exit 2 (a file does not parse) and 64 (nothing to add) are answers for the caller:
+      # the message goes to merge.log and there is no merged.java.
+      rc=0
+      java -jar /tools/lens-guard.jar merge "$SRC" --add /work/add/Extra.java           > /out/merged.java 2> /out/merge.log || rc=$?
+      if [ "$rc" -eq 2 ] || [ "$rc" -eq 64 ]; then
+        rm -f /out/merged.java
+      elif [ "$rc" -ne 0 ]; then
+        cat /out/merge.log >&2; exit "$rc"
       fi
     else
       java -jar /tools/lens-guard.jar prune "$SRC" --drop "${DROP:?}" > /out/pruned.java

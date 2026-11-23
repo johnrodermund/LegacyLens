@@ -184,6 +184,81 @@ class MergerTest {
     }
 
     @Test
+    void addedMethodsKeepTheirCommentsAndTakeTheBaseIndentation() {
+        String base = "class T {\n\t@Test\n\tvoid a() {\n\t\tint k = 1;\n\t}\n}\n";
+        String extra = """
+                class T {
+                  /** Pins the rounding. */
+                  @Test
+                  void b() {
+                    // half up, as OFBiz does
+                    int k = 2;
+                  }
+                }
+                """;
+        assertEquals("""
+                class T {
+                \t@Test
+                \tvoid a() {
+                \t\tint k = 1;
+                \t}
+
+                \t/** Pins the rounding. */
+                \t@Test
+                \tvoid b() {
+                \t  // half up, as OFBiz does
+                \t  int k = 2;
+                \t}
+                }
+                """, merge(base, extra));
+    }
+
+    @Test
+    void everythingAddedTakesTheBaseLineEndings() {
+        String base = "import a.A;\r\n\r\nclass T {\r\n    @Test void a() {}\r\n}\r\n";
+        String extra = "import b.B;\nclass T {\n    @Test\n    void b() {\n        B.x();\n    }\n}\n";
+        String merged = merge(base, extra);
+        assertEquals(0, merged.replace("\r\n", "").chars().filter(c -> c == '\n' || c == '\r').count(), merged);
+        assertTrue(merged.startsWith("import a.A;\r\nimport b.B;\r\n"), merged);
+    }
+
+    @Test
+    void importsGoAfterThePackageWhenTheBaseHasNone() {
+        String merged = merge("package p;\n\nclass T {\n    @Test void a() {}\n}\n",
+                "import java.util.List;\nclass T { @Test void b() { List.of(); } }");
+        assertTrue(merged.startsWith("package p;\nimport java.util.List;\n\nclass T {"), merged);
+    }
+
+    @Test
+    void importsGoFirstWhenTheBaseHasNoPackageOrImports() {
+        String merged = merge("class T {\n    @Test void a() {}\n}\n",
+                "import java.util.List;\nclass T { @Test void b() { List.of(); } }");
+        assertTrue(merged.startsWith("import java.util.List;\nclass T {"), merged);
+    }
+
+    @Test
+    void anImportCoveredOnlyByAWildcardIsStillAdded() {
+        // Compared as written: a.* and a.A are different imports, and both compile.
+        String merged = merge("import a.*;\nclass T {\n    @Test void a() {}\n}\n",
+                "import a.A;\nclass T { @Test void b() {} }");
+        assertTrue(merged.startsWith("import a.*;\nimport a.A;\n"), merged);
+    }
+
+    @Test
+    void aTextBlockKeepsItsValue() {
+        String extra = "class T {\n    @Test\n    void b() {\n        String s = \"\"\"\n            line\n          \"\"\";\n    }\n}\n";
+        String merged = merge("class T {\n  @Test void a() {}\n}\n", extra);
+        assertTrue(merged.contains("line"), merged);
+        assertEquals(List.of("a", "b"), testNames(merged));
+    }
+
+    @Test
+    void aOneLineBaseGetsMembersIndentedPastTheClass() {
+        String merged = merge("class T { @Test void a() {} }", "class T {\n  @Test\n  void b() {}\n}");
+        assertEquals("class T { @Test void a() {} \n    @Test\n    void b() {}\n}", merged);
+    }
+
+    @Test
     void mergedSourceParsesAndInspectsAllMethods() throws IOException {
         // Every fixture's test methods can be added to the base, and inspect then sees them all.
         for (String fixture : new String[] {"NonTestMethods", "Factories", "LiteralOnly", "InstanceCall"}) {

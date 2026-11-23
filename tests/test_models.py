@@ -14,3 +14,11 @@ def test_test_class_cannot_be_the_target(model):
     with pytest.raises(ValidationError, match="target"):
         model(source="class X {}", test_class=TARGET, target=TARGET)
     model(source="class X {}", test_class=TARGET + "Test", target=TARGET)
+
+
+def test_merge_request_caps_both_sources():
+    from legacy_lens.sandbox.models import MAX_SOURCE_BYTES, MergeRequest
+
+    MergeRequest(source="x", test_class="p.FooTest", add="y")
+    with pytest.raises(ValidationError):
+        MergeRequest(source="x", test_class="p.FooTest", add="y" * (MAX_SOURCE_BYTES + 1))

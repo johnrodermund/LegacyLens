@@ -5,6 +5,7 @@ container (see docker_exec.py for the fixed settings) and returns the raw report
 Deciding what to keep is not done here; that is the guardrail code's job.
 """
 
+import base64
 import logging
 import os
 from pathlib import Path
@@ -13,8 +14,8 @@ from fastapi import FastAPI, HTTPException
 
 from legacy_lens.sandbox import docker_exec
 from legacy_lens.sandbox.manifest import content_hash, manifest_hash
-from legacy_lens.sandbox.models import (InspectRequest, MeasureRequest, PruneRequest, PruneResult,
-                                        SandboxResult, TestRequest)
+from legacy_lens.sandbox.models import (InspectRequest, MeasureRequest, MergeRequest, PruneRequest,
+                                        PruneResult, SandboxResult, TestRequest)
 
 log = logging.getLogger("runner")
 OFBIZ = Path(os.environ.get("LENS_OFBIZ_DIR", "/ofbiz"))
@@ -90,6 +91,18 @@ def prune(req: PruneRequest) -> PruneResult:
     if pruned is None:
         raise HTTPException(500, "prune produced no source")
     return PruneResult(source=pruned, manifest_before=before, manifest_after=after)
+
+
+@app.post("/merge")
+def merge(req: MergeRequest) -> PruneResult:
+    """422 when a file does not parse or `add` has no test methods: the caller's input, not a fault."""
+    add = base64.b64encode(req.add.encode()).decode()
+    files, before, after = _run("merge", req, {"LENS_ADD_B64": add}, SANDBOX_TIMEOUT_S)
+    merged = _text(files, "merged.java")
+    if merged is None:
+        reason = _text(files, "merge.log") or _text(files, "run.log") or "merge produced no source"
+        raise HTTPException(422, reason.strip())
+    return PruneResult(source=merged, manifest_before=before, manifest_after=after)
 
 
 @app.post("/test")

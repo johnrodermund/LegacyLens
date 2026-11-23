@@ -10,7 +10,7 @@ import pytest
 from legacy_lens.guard.round import guard_round
 from legacy_lens.guard.types import Discard
 from legacy_lens.sandbox.client import RunnerClient
-from legacy_lens.sandbox.models import InspectRequest, MeasureRequest, PruneRequest, TestRequest
+from legacy_lens.sandbox.models import InspectRequest, MeasureRequest, MergeRequest, PruneRequest, TestRequest
 
 pytestmark = pytest.mark.docker
 
@@ -77,6 +77,43 @@ def test_non_ascii_survives_lens_guard(runner):
 def test_pruning_an_unknown_method_is_an_error(runner):
     with pytest.raises(httpx.HTTPStatusError):
         runner.prune(PruneRequest(source=SPIKE, test_class=TEST_CLASS, drop=["nope"]))
+
+
+ROUND_2 = """package org.apache.ofbiz.accounting.util;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+import org.junit.jupiter.api.Test;
+
+class UtilAccountingRound2Test {
+    /** Round 2 pins one more case. */
+    @Test
+    void nullIsNotAnAssetAccounté() throws Exception {
+        assertFalse(UtilAccounting.isAssetAccount(null));
+    }
+}
+"""
+
+
+def test_merge_through_the_runner(runner):
+    r = runner.merge(MergeRequest(source=SPIKE, test_class=TEST_CLASS, add=ROUND_2))
+    assert r.source.startswith(SPIKE.rstrip()[:-1].rstrip())  # the base, as written, up to its last brace
+    assert "/** Round 2 pins one more case. */" in r.source
+    assert r.manifest_before == r.manifest_after
+    inspected = runner.inspect(InspectRequest(source=r.source, test_class=TEST_CLASS, target=TARGET))
+    names = [m["name"] for m in json.loads(inspected.inspect_json)["methods"]]
+    assert names == KEPT + ["nullIsNotAnAssetAccounté"]
+
+
+@pytest.mark.parametrize("add, reason", [
+    ("class T { void x( {", "does not parse"),
+    ("class T { int helper() { return 1; } }", "no test methods"),
+])
+def test_merge_refuses_what_it_cannot_add(runner, add, reason):
+    with pytest.raises(httpx.HTTPStatusError) as e:
+        runner.merge(MergeRequest(source=SPIKE, test_class=TEST_CLASS, add=add))
+    assert e.value.response.status_code == 422
+    assert reason in e.value.response.text
 
 
 def test_guard_round_drops_bad_methods_for_real(runner):

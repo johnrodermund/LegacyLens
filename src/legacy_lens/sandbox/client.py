@@ -5,13 +5,14 @@ from typing import Protocol
 
 import httpx
 
-from legacy_lens.sandbox.models import (InspectRequest, MeasureRequest, PruneRequest, PruneResult,
-                                        SandboxResult, TestRequest)
+from legacy_lens.sandbox.models import (InspectRequest, MeasureRequest, MergeRequest, PruneRequest,
+                                        PruneResult, SandboxResult, TestRequest)
 
 
 class Runner(Protocol):
     def inspect(self, req: InspectRequest) -> SandboxResult: ...
     def prune(self, req: PruneRequest) -> PruneResult: ...
+    def merge(self, req: MergeRequest) -> PruneResult: ...
     def test(self, req: TestRequest) -> SandboxResult: ...
     def measure(self, req: MeasureRequest) -> SandboxResult: ...
 
@@ -30,6 +31,9 @@ class RunnerClient:
 
     def prune(self, req: PruneRequest) -> PruneResult:
         return PruneResult(**self._post("/prune", req))
+
+    def merge(self, req: MergeRequest) -> PruneResult:
+        return PruneResult(**self._post("/merge", req))
 
     def test(self, req: TestRequest) -> SandboxResult:
         return SandboxResult(**self._post("/test", req))

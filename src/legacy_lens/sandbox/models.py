@@ -44,6 +44,12 @@ class PruneRequest(_Source):
         return v
 
 
+class MergeRequest(_Source):
+    """Adds the test methods of `add` to `source` (round 2 onto round 1's kept class)."""
+
+    add: str = Field(max_length=MAX_SOURCE_BYTES)
+
+
 class PruneResult(BaseModel):
     source: str
     manifest_before: str

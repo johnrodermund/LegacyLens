@@ -67,6 +67,10 @@ packaging==26.3
     #   pytest
 pluggy==1.7.0
     # via pytest
+psycopg==3.3.9
+    # via legacy-lens (pyproject.toml)
+psycopg-binary==3.3.9
+    # via psycopg
 pydantic==2.14.2
     # via
     #   legacy-lens (pyproject.toml)
@@ -94,6 +98,10 @@ sniffio==1.3.1
     #   langsmith
 starlette==1.10.0
     # via fastapi
+tree-sitter==0.27.0
+    # via legacy-lens (pyproject.toml)
+tree-sitter-java==0.23.5
+    # via legacy-lens (pyproject.toml)
 truststore==0.10.5
     # via
     #   httpcore2
@@ -106,6 +114,7 @@ typing-extensions==4.16.0
     #   httpx2
     #   langsmith
     #   opentelemetry-api
+    #   psycopg
     #   pydantic
     #   pydantic-core
     #   starlette

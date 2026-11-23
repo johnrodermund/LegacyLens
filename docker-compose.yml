@@ -54,6 +54,23 @@ services:
     image: legacylens-sandbox:local
     entrypoint: ["true"]
 
+  # Postgres with pgvector: the chunks table the indexer fills and retrieval reads. No port is
+  # published, so only containers on the compose network reach it; hence trust auth, no password.
+  db:
+    image: pgvector/pgvector:0.8.7-pg16-bookworm
+    environment:
+      POSTGRES_DB: legacylens
+      POSTGRES_USER: legacylens
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U legacylens -d legacylens"]
+      interval: 3s
+      timeout: 3s
+      retries: 60
+
   # Only started by `docker compose run --rm tests ...`, never by `up`.
   tests:
     build:
@@ -62,6 +79,7 @@ services:
     profiles: [tests]
     environment:
       LENS_RUNNER_URL: http://runner:8080
+      LENS_DB_URL: postgresql://legacylens@db:5432/legacylens
       LENS_SANDBOX_TIMEOUT_S: ${LENS_SANDBOX_TIMEOUT_S:-300}
     volumes:
       - ./src:/app/src
@@ -69,9 +87,12 @@ services:
       - ./evals:/app/evals
       - ./docker-compose.yml:/app/docker-compose.yml:ro
       - ./ofbiz.lock:/app/ofbiz.lock:ro
+      - ofbiz:/ofbiz:ro
       - ./spike:/app/spike:ro
       - ./out:/out
 
 volumes:
   ofbiz:
     name: legacylens-ofbiz
+  db:
+    name: legacylens-db

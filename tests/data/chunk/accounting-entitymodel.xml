@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Licensed to the Apache Software Foundation (ASF) under one
+or more contributor license agreements.  See the NOTICE file
+distributed with this work for additional information
+regarding copyright ownership.  The ASF licenses this file
+to you under the Apache License, Version 2.0 (the
+"License"); you may not use this file except in compliance
+with the License.  You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing,
+software distributed under the License is distributed on an
+"AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+KIND, either express or implied.  See the License for the
+specific language governing permissions and limitations
+under the License.
+-->
+
+<entitymodel xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="https://ofbiz.apache.org/dtds/entitymodel.xsd">
+    <!-- Excerpt for LegacyLens tests: the first 2 of each of entity, view-entity, as in OFBiz. -->
+    <entity entity-name="Budget"
+            package-name="org.apache.ofbiz.accounting.budget"
+            title="Budget">
+      <field name="budgetId" type="id"></field>
+      <field name="budgetTypeId" type="id"></field>
+      <field name="customTimePeriodId" type="id"></field>
+      <field name="comments" type="comment"></field>
+      <prim-key field="budgetId"/>
+      <relation type="one" fk-name="BUDGET_BGTTYP" rel-entity-name="BudgetType">
+        <key-map field-name="budgetTypeId"/>
+      </relation>
+      <relation type="one" fk-name="BUDGET_CTP" rel-entity-name="CustomTimePeriod">
+        <key-map field-name="customTimePeriodId"/>
+      </relation>
+      <relation type="many" rel-entity-name="BudgetTypeAttr">
+        <key-map field-name="budgetTypeId"/>
+      </relation>
+    </entity>
+    <entity entity-name="BudgetAttribute"
+            package-name="org.apache.ofbiz.accounting.budget"
+            title="Budget Attribute">
+      <field name="budgetId" type="id"></field>
+      <field name="attrName" type="id-long"></field>
+      <field name="attrValue" type="value"></field>
+      <field name="attrDescription" type="description"></field>
+      <prim-key field="budgetId"/>
+      <prim-key field="attrName"/>
+      <relation type="one" fk-name="BUDGET_ATTR_BDGT" rel-entity-name="Budget">
+        <key-map field-name="budgetId"/>
+      </relation>
+      <relation type="many" rel-entity-name="BudgetTypeAttr">
+        <key-map field-name="attrName"/>
+      </relation>
+    </entity>
+    <view-entity entity-name="FinAccountAndRole" package-name="org.apache.ofbiz.accounting.finaccount" title="Financial Account and Role View">
+      <member-entity entity-alias="FA" entity-name="FinAccount"/>
+      <member-entity entity-alias="FR" entity-name="FinAccountRole"/>
+      <alias-all entity-alias="FA"/>
+      <alias name="partyId" entity-alias="FR"/>
+      <alias name="roleTypeId" entity-alias="FR"/>
+      <alias name="roleFromDate" entity-alias="FR" field="fromDate"/>
+      <alias name="roleThruDate" entity-alias="FR" field="thruDate"/>
+      <view-link entity-alias="FA" rel-entity-alias="FR">
+        <key-map field-name="finAccountId"/>
+      </view-link>
+    </view-entity>
+    <view-entity entity-name="FinAccountTransSum" package-name="org.apache.ofbiz.accounting.finaccount" title="Financial Account Transactio Sum">
+        <description>View entity to help calculate total of financial account transactions by doing a query for the sum of all amounts
+            on a range of transactionDates for a given finAccountId, finAccountTransTypeId</description>
+        <member-entity entity-alias="FAT" entity-name="FinAccountTrans"/>
+        <alias entity-alias="FAT" name="finAccountId" group-by="true"/>
+        <alias entity-alias="FAT" name="finAccountTransTypeId" group-by="false"/> <!-- must not group-by this, or aggregating DEPOSIT and ADJUSTMENT won't work -->
+        <alias entity-alias="FAT" name="transactionDate" group-by="false"/>
+        <alias entity-alias="FAT" name="amount" function="sum"/>
+    </view-entity>
+</entitymodel>

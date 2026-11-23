@@ -42,3 +42,10 @@ def test_compose_commit_matches_lock():
 
 def test_tamper_hook_is_not_set_in_compose():
     assert "LENS_TEST_TAMPER" not in (ROOT / "docker-compose.yml").read_text()
+
+
+def test_db_is_reachable_only_inside_compose():
+    # It uses trust auth, so publishing its port would open it to anyone who can reach the host.
+    services = yaml.safe_load((ROOT / "docker-compose.yml").read_text())["services"]
+    assert services["db"]["environment"]["POSTGRES_HOST_AUTH_METHOD"] == "trust"
+    assert "ports" not in services["db"]

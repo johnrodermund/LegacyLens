@@ -117,7 +117,7 @@ class InspectorTest {
     @Test
     void varDoesNotHideTheType() throws IOException {
         Map<String, MethodReport> r = inspect("VarAlias");
-        assertEquals(List.of("Runtime.exec"), r.get("execThroughAVar").bannedApis());
+        assertEquals(List.of("Runtime"), r.get("execThroughAVar").bannedApis());
         assertTrue(r.get("targetThroughAVar").callsTarget(), "a var takes its type from what it is set to");
     }
 

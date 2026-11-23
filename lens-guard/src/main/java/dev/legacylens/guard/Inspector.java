@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import com.github.javaparser.JavaParser;
 import com.github.javaparser.ParseProblemException;
@@ -50,23 +51,39 @@ public class Inspector {
             "assertInstanceOf", "assertThat", "verify", "verifyNoInteractions", "verifyNoMoreInteractions");
 
     /** Banned calls, by owning class. Reported as "Class.method". */
-    private static final Map<String, Set<String>> BANNED_CALLS = Map.of(
-            "System", Set.of("exit"),
-            "Runtime", Set.of("exec"),
-            "Files", Set.of("write", "writeString", "newOutputStream", "newBufferedWriter",
-                    "createFile", "delete", "copy", "move"));
+    private static final Map<String, List<String>> BANNED_CALLS = Map.of(
+            // Leaving the JVM, or loading native code.
+            "System", List.of("exit", "load", "loadLibrary", "setSecurityManager"),
+            // Reaching a class by name gets past every other rule here.
+            "Class", List.of("forName"),
+            "Files", List.of("write", "writeString", "newOutputStream", "newBufferedWriter", "createFile", "delete",
+                    "copy", "move", "createDirectory", "createDirectories", "createTempFile", "createTempDirectory",
+                    "createLink", "createSymbolicLink", "deleteIfExists", "setAttribute", "setPosixFilePermissions",
+                    "setLastModifiedTime", "setOwner"),
+            "File", List.of("createNewFile", "mkdir", "mkdirs", "delete", "deleteOnExit", "renameTo", "createTempFile",
+                    "setWritable", "setReadable", "setExecutable", "setReadOnly", "setLastModified"));
 
-    /** Banned types: any mention of one (new, declaration, cast, static call) is a use. */
-    private static final Set<String> BANNED_TYPES = Set.of(
-            "ProcessBuilder", "Socket", "ServerSocket", "DatagramSocket", "URL", "HttpClient",
-            "FileOutputStream", "FileWriter", "RandomAccessFile");
+    /**
+     * Banned types: any mention of one (new, declaration, cast, static call) is a use. Runtime covers
+     * exec, exit, halt and shutdown hooks, which run after the tests and could rewrite their report.
+     */
+    private static final List<String> BANNED_TYPES = List.of(
+            "Runtime", "ProcessBuilder", "ProcessHandle", "Socket", "ServerSocket", "DatagramSocket", "URL",
+            "HttpClient", "FileOutputStream", "FileWriter", "RandomAccessFile", "FileChannel",
+            "AsynchronousFileChannel", "ClassLoader", "URLClassLoader", "MethodHandles", "Unsafe");
 
-    /** The spec's list, in its order, so reports are stable and read like the spec. */
-    private static final List<String> BANNED_ORDER = List.of(
-            "System.exit", "Runtime.exec", "ProcessBuilder", "Socket", "ServerSocket", "DatagramSocket", "URL",
-            "HttpClient", "FileOutputStream", "FileWriter", "RandomAccessFile", "Files.write", "Files.writeString",
-            "Files.newOutputStream", "Files.newBufferedWriter", "Files.createFile", "Files.delete", "Files.copy",
-            "Files.move");
+    /** Writers that write to a file when given a name, a File or a Path, and to memory otherwise. */
+    private static final List<String> FILE_WRITERS = List.of("PrintWriter", "PrintStream", "Formatter");
+
+    /** Calls that hand out a class loader, whatever they are called on. */
+    private static final Set<String> CLASS_LOADER_CALLS = Set.of("getClassLoader", "getSystemClassLoader",
+            "getPlatformClassLoader", "getContextClassLoader", "loadClass", "defineClass");
+
+    /** Every name G6 reports, in a fixed order, so reports are stable. */
+    private static final List<String> BANNED_ORDER = Stream.concat(
+            Stream.of("System", "Class", "Files", "File").flatMap(owner ->
+                    BANNED_CALLS.get(owner).stream().map(method -> owner + "." + method)),
+            Stream.concat(BANNED_TYPES.stream(), FILE_WRITERS.stream())).distinct().toList();
 
     private final JavaParser parser =
             new JavaParser(new ParserConfiguration().setLanguageLevel(LanguageLevel.JAVA_17));
@@ -153,16 +170,44 @@ public class Inspector {
             }
         }
         for (MethodCallExpr call : cu.findAll(MethodCallExpr.class)) {
-            for (String owner : scope.ownerTypes(call)) {
-                if (BANNED_CALLS.getOrDefault(owner, Set.of()).contains(call.getNameAsString())) {
-                    found.add(owner + "." + call.getNameAsString());
-                }
-                if (BANNED_TYPES.contains(owner)) {
-                    found.add(owner); // HttpClient.newHttpClient(), or a call on a Socket variable
-                }
+            banCall(scope.ownerTypes(call), call.getNameAsString(), found);
+            if (CLASS_LOADER_CALLS.contains(call.getNameAsString())) {
+                found.add("ClassLoader");
+            }
+        }
+        for (MethodReferenceExpr ref : cu.findAll(MethodReferenceExpr.class)) {
+            banCall(scope.typesOf(ref.getScope()), ref.getIdentifier(), found); // System::exit
+        }
+        for (ObjectCreationExpr o : cu.findAll(ObjectCreationExpr.class)) {
+            String type = o.getType().getNameAsString();
+            if (FILE_WRITERS.contains(type) && !o.getArguments().isEmpty() && namesAFile(o.getArgument(0), scope)) {
+                found.add(type);
             }
         }
         return BANNED_ORDER.stream().filter(found::contains).toList();
+    }
+
+    private static void banCall(Set<String> owners, String method, Set<String> found) {
+        for (String owner : owners) {
+            if (BANNED_CALLS.getOrDefault(owner, List.of()).contains(method)) {
+                found.add(owner + "." + method);
+            }
+            if (BANNED_TYPES.contains(owner)) {
+                found.add(owner); // HttpClient.newHttpClient(), or a call on a Socket variable
+            }
+        }
+    }
+
+    /** A file name, a File or a Path, as far as syntax can tell. */
+    private static boolean namesAFile(Expression arg, Scope scope) {
+        if (arg.isStringLiteralExpr() || arg.isTextBlockLiteralExpr() || arg.isBinaryExpr()) {
+            return true;
+        }
+        if (arg instanceof MethodCallExpr m && Set.of("of", "get", "resolve", "resolveSibling", "toPath", "toFile",
+                "getAbsoluteFile", "toAbsolutePath").contains(m.getNameAsString())) {
+            return true;
+        }
+        return scope.typesOf(arg).stream().anyMatch(Set.of("String", "File", "Path")::contains);
     }
 
     // --- shared ---

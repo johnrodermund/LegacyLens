@@ -23,7 +23,7 @@ def guard_round(source: str, test_class: str, target: str, runner: Runner) -> Gu
     """
     inspected = call_sandbox(runner.inspect, InspectRequest(source=source, test_class=test_class, target=target))
     if inspected.inspect_json is None:
-        return GuardOutcome(None, [], {"*": Discard.NO_COMPILE})
+        return GuardOutcome(None, [], {"*": Discard.NO_COMPILE}, inspected.compiler_output)
     names, discarded = static_discards(inspected.inspect_json)
     to_prune = list(discarded)
 
@@ -39,7 +39,8 @@ def guard_round(source: str, test_class: str, target: str, runner: Runner) -> Gu
         result = call_sandbox(runner.test,
                               TestRequest(source=source, test_class=test_class, target=target, seeds=seeds))
         if not result.compiled:
-            return GuardOutcome(None, [], discarded | dict.fromkeys(remaining, Discard.NO_COMPILE))
+            return GuardOutcome(None, [], discarded | dict.fromkeys(remaining, Discard.NO_COMPILE),
+                                result.compiler_output)
 
         verdicts = classify_runs(result.junit_reports, remaining)
         unstable = {n: Discard(v.value) for n, v in verdicts.items() if v is not RunVerdict.PASSED}

@@ -59,6 +59,20 @@ def test_no_compile_discards_remaining():
         None, [], {"a": Discard.NO_COMPILE, "b": Discard.NO_COMPILE, "c": Discard.ASSERTS_NOTHING})
 
 
+def test_no_compile_carries_compiler_output():
+    # repair (plan 2) needs the errors, from either place a check can fail to compile.
+    errors = "FooTest.java:3: error: cannot find symbol"
+    parse = FakeRunner(None, compiler_output=errors)
+    assert run(parse, "x").compiler_output == errors
+    javac = FakeRunner(clean("a"), [NO_COMPILE], compiler_output=errors)
+    assert run(javac, "a") == GuardOutcome(None, [], {"a": Discard.NO_COMPILE}, compiler_output=errors)
+
+
+def test_compiler_output_is_empty_when_it_compiles():
+    r = FakeRunner(clean("a"), [{"a": "PPP"}] * 2, compiler_output="a warning")
+    assert run(r, "a").compiler_output == ""
+
+
 def test_failing_and_flaky_are_pruned():
     r = FakeRunner(clean("a", "bad", "mixed"), [{"a": "PPP", "bad": "FFF", "mixed": "PFP"}, {"a": "PPP"}])
     assert run(r, "a bad mixed") == GuardOutcome(

@@ -34,8 +34,12 @@ class SandboxTimeout(Exception):
 
 @dataclass(frozen=True)
 class GuardOutcome:
-    """Result of one round. A whole-file discard uses the key "*" in `discarded`."""
+    """Result of one round. A whole-file discard uses the key "*" in `discarded`.
+
+    `compiler_output` holds the errors when the round ended because the source did not
+    compile (or parse), so a repair can see them; otherwise it is empty."""
 
     kept_source: str | None
     kept: list[str]
     discarded: dict[str, Discard]
+    compiler_output: str = ""

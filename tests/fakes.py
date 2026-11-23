@@ -24,12 +24,13 @@ class FakeRunner:
     in each run, e.g. {"a": "PPP", "b": "PFP"}; "-" is a run that left no report. A call that
     isn't scripted, or whose source does not hold exactly the scripted methods, fails the test.
     The first `slow_inspects` inspect calls time out. `measure` scripts the measure calls:
-    TIMED_OUT, or the fields of the result.
+    TIMED_OUT, or the fields of the result. Every sandbox result carries `compiler_output`.
     """
 
     def __init__(self, inspect: str | None, tests=(), tamper: str | None = None, tamper_from: int = 1,
-                 slow_inspects: int = 0, measure=()):
+                 slow_inspects: int = 0, measure=(), compiler_output: str = ""):
         self._inspect = inspect
+        self._compiler_output = compiler_output
         self._slow_inspects = slow_inspects
         self._tests = list(tests)
         self._measure = list(measure)
@@ -83,9 +84,8 @@ class FakeRunner:
         self.calls.append((op, source, detail))
         return "m1" if op == self._tamper and self.ops().count(op) >= self._tamper_from else "m0"
 
-    @staticmethod
-    def _result(after: str, **kw) -> SandboxResult:
-        fields = {"compiler_output": "", "inspect_json": None, "junit_reports": [], "jacoco_xml": None,
+    def _result(self, after: str, **kw) -> SandboxResult:
+        fields = {"compiler_output": self._compiler_output, "inspect_json": None, "junit_reports": [], "jacoco_xml": None,
                   "pit_mutations_xml": None, "timed_out": False, "manifest_before": "m0",
                   "manifest_after": after, "timings": {}}
         return SandboxResult(**{**fields, **kw})

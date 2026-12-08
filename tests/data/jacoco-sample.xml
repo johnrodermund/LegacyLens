@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?><!DOCTYPE report PUBLIC "-//JACOCO//DTD Report 1.1//EN" "report.dtd"><report name="JaCoCo Coverage Report"><sessioninfo id="unknownhost-9cde8752" start="1795394884291" dump="1795394890554"/>
+<package name="org/apache/ofbiz/accounting/util">
+<class name="org/apache/ofbiz/accounting/util/UtilAccounting" sourcefilename="UtilAccounting.java">
+<method name="getProductOrgGlAccountId" desc="(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/apache/ofbiz/entity/Delegator;)Ljava/lang/String;" line="57"><counter type="INSTRUCTION" missed="101" covered="0"/><counter type="BRANCH" missed="4" covered="0"/><counter type="LINE" missed="16" covered="0"/><counter type="COMPLEXITY" missed="3" covered="0"/><counter type="METHOD" missed="1" covered="0"/></method>
+<method name="getDefaultAccountId" desc="(Ljava/lang/String;Ljava/lang/String;Lorg/apache/ofbiz/entity/Delegator;)Ljava/lang/String;" line="100"><counter type="INSTRUCTION" missed="6" covered="0"/><counter type="LINE" missed="1" covered="0"/><counter type="COMPLEXITY" missed="1" covered="0"/><counter type="METHOD" missed="1" covered="0"/></method>
+<method name="getDescendantGlAccountClassIds" desc="(Lorg/apache/ofbiz/entity/GenericValue;)Ljava/util/List;" line="104"><counter type="INSTRUCTION" missed="9" covered="0"/><counter type="LINE" missed="3" covered="0"/><counter type="COMPLEXITY" missed="1" covered="0"/><counter type="METHOD" missed="1" covered="0"/></method>
+<method name="getGlAccountClassChildren" desc="(Lorg/apache/ofbiz/entity/GenericValue;Ljava/util/List;)V" line="110"><counter type="INSTRUCTION" missed="28" covered="0"/><counter type="BRANCH" missed="2" covered="0"/><counter type="LINE" missed="6" covered="0"/><counter type="COMPLEXITY" missed="2" covered="0"/><counter type="METHOD" missed="1" covered="0"/></method>
+<method name="isPaymentTypeRecurse" desc="(Lorg/apache/ofbiz/entity/GenericValue;Ljava/lang/String;)Z" line="123"><counter type="INSTRUCTION" missed="21" covered="0"/><counter type="BRANCH" missed="6" covered="0"/><counter type="LINE" missed="3" covered="0"/><counter type="COMPLEXITY" missed="4" covered="0"/><counter type="METHOD" missed="1" covered="0"/></method>
+<method name="isPaymentType" desc="(Lorg/apache/ofbiz/entity/GenericValue;Ljava/lang/String;)Z" line="136"><counter type="INSTRUCTION" missed="35" covered="0"/><counter type="BRANCH" missed="8" covered="0"/><counter type="LINE" missed="7" covered="0"/><counter type="COMPLEXITY" missed="5" covered="0"/><counter type="METHOD" missed="1" covered="0"/></method>
+<method name="isTaxPayment" desc="(Lorg/apache/ofbiz/entity/GenericValue;)Z" line="153"><counter type="INSTRUCTION" missed="4" covered="0"/><counter type="LINE" missed="1" covered="0"/><counter type="COMPLEXITY" missed="1" covered="0"/><counter type="METHOD" missed="1" covered="0"/></method>
+<method name="isDisbursement" desc="(Lorg/apache/ofbiz/entity/GenericValue;)Z" line="157"><counter type="INSTRUCTION" missed="4" covered="0"/><counter type="LINE" missed="1" covered="0"/><counter type="COMPLEXITY" missed="1" covered="0"/><counter type="METHOD" missed="1" covered="0"/></method>
+<method name="isReceipt" desc="(Lorg/apache/ofbiz/entity/GenericValue;)Z" line="161"><counter type="INSTRUCTION" missed="4" covered="0"/><counter type="LINE" missed="1" covered="0"/><counter type="COMPLEXITY" missed="1" covered="0"/><counter type="METHOD" missed="1" covered="0"/></method>
+<method name="isAccountClassClass" desc="(Lorg/apache/ofbiz/entity/GenericValue;Ljava/lang/String;)Z" line="169"><counter type="INSTRUCTION" missed="15" covered="18"/><counter type="BRANCH" missed="6" covered="4"/><counter type="LINE" missed="0" covered="6"/><counter type="COMPLEXITY" missed="4" covered="2"/><counter type="METHOD" missed="0" covered="1"/></method>
+<method name="isAccountClass" desc="(Lorg/apache/ofbiz/entity/GenericValue;Ljava/lang/String;)Z" line="189"><counter type="INSTRUCTION" missed="10" covered="13"/><counter type="BRANCH" missed="2" covered="2"/><counter type="LINE" missed="2" covered="4"/><counter type="COMPLEXITY" missed="2" covered="1"/><counter type="METHOD" missed="0" covered="1"/></method>
+<method name="isDebitAccount" desc="(Lorg/apache/ofbiz/entity/GenericValue;)Z" line="203"><counter type="INSTRUCTION" missed="4" covered="0"/><counter type="LINE" missed="1" covered="0"/><counter type="COMPLEXITY" missed="1" covered="0"/><counter type="METHOD" missed="1" covered="0"/></method>
+<method name="isCreditAccount" desc="(Lorg/apache/ofbiz/entity/GenericValue;)Z" line="207"><counter type="INSTRUCTION" missed="4" covered="0"/><counter type="LINE" missed="1" covered="0"/><counter type="COMPLEXITY" missed="1" covered="0"/><counter type="METHOD" missed="1" covered="0"/></method>
+<method name="isAssetAccount" desc="(Lorg/apache/ofbiz/entity/GenericValue;)Z" line="211"><counter type="INSTRUCTION" missed="0" covered="4"/><counter type="LINE" missed="0" covered="1"/><counter type="COMPLEXITY" missed="0" covered="1"/><counter type="METHOD" missed="0" covered="1"/></method>
+<method name="isLiabilityAccount" desc="(Lorg/apache/ofbiz/entity/GenericValue;)Z" line="215"><counter type="INSTRUCTION" missed="4" covered="0"/><counter type="LINE" missed="1" covered="0"/><counter type="COMPLEXITY" missed="1" covered="0"/><counter type="METHOD" missed="1" covered="0"/></method>
+<method name="isEquityAccount" desc="(Lorg/apache/ofbiz/entity/GenericValue;)Z" line="219"><counter type="INSTRUCTION" missed="4" covered="0"/><counter type="LINE" missed="1" covered="0"/><counter type="COMPLEXITY" missed="1" covered="0"/><counter type="METHOD" missed="1" covered="0"/></method>
+<method name="isIncomeAccount" desc="(Lorg/apache/ofbiz/entity/GenericValue;)Z" line="223"><counter type="INSTRUCTION" missed="4" covered="0"/><counter type="LINE" missed="1" covered="0"/><counter type="COMPLEXITY" missed="1" covered="0"/><counter type="METHOD" missed="1" covered="0"/></method>
+<method name="isRevenueAccount" desc="(Lorg/apache/ofbiz/entity/GenericValue;)Z" line="227"><counter type="INSTRUCTION" missed="4" covered="0"/><counter type="LINE" missed="1" covered="0"/><counter type="COMPLEXITY" missed="1" covered="0"/><counter type="METHOD" missed="1" covered="0"/></method>
+<method name="isExpenseAccount" desc="(Lorg/apache/ofbiz/entity/GenericValue;)Z" line="231"><counter type="INSTRUCTION" missed="4" covered="0"/><counter type="LINE" missed="1" covered="0"/><counter type="COMPLEXITY" missed="1" covered="0"/><counter type="METHOD" missed="1" covered="0"/></method>
+<method name="isInvoiceTypeRecurse" desc="(Lorg/apache/ofbiz/entity/GenericValue;Ljava/lang/String;)Z" line="240"><counter type="INSTRUCTION" missed="29" covered="0"/><counter type="BRANCH" missed="8" covered="0"/><counter type="LINE" missed="4" covered="0"/><counter type="COMPLEXITY" missed="5" covered="0"/><counter type="METHOD" missed="1" covered="0"/></method>
+<method name="isInvoiceType" desc="(Lorg/apache/ofbiz/entity/GenericValue;Ljava/lang/String;)Z" line="253"><counter type="INSTRUCTION" missed="35" covered="0"/><counter type="BRANCH" missed="8" covered="0"/><counter type="LINE" missed="8" covered="0"/><counter type="COMPLEXITY" missed="5" covered="0"/><counter type="METHOD" missed="1" covered="0"/></method>
+<method name="isPurchaseInvoice" desc="(Lorg/apache/ofbiz/entity/GenericValue;)Z" line="271"><counter type="INSTRUCTION" missed="4" covered="0"/><counter type="LINE" missed="1" covered="0"/><counter type="COMPLEXITY" missed="1" covered="0"/><counter type="METHOD" missed="1" covered="0"/></method>
+<method name="isSalesInvoice" desc="(Lorg/apache/ofbiz/entity/GenericValue;)Z" line="275"><counter type="INSTRUCTION" missed="4" covered="0"/><counter type="LINE" missed="1" covered="0"/><counter type="COMPLEXITY" missed="1" covered="0"/><counter type="METHOD" missed="1" covered="0"/></method>
+<method name="isTemplate" desc="(Lorg/apache/ofbiz/entity/GenericValue;)Z" line="279"><counter type="INSTRUCTION" missed="4" covered="0"/><counter type="LINE" missed="1" covered="0"/><counter type="COMPLEXITY" missed="1" covered="0"/><counter type="METHOD" missed="1" covered="0"/></method>
+<method name="getGlExchangeRateOfPurchaseInvoice" desc="(Lorg/apache/ofbiz/entity/GenericValue;)Ljava/math/BigDecimal;" line="283"><counter type="INSTRUCTION" missed="96" covered="0"/><counter type="BRANCH" missed="12" covered="0"/><counter type="LINE" missed="19" covered="0"/><counter type="COMPLEXITY" missed="7" covered="0"/><counter type="METHOD" missed="1" covered="0"/></method>
+<method name="getGlExchangeRateOfOutgoingPayment" desc="(Lorg/apache/ofbiz/entity/GenericValue;)Ljava/math/BigDecimal;" line="307"><counter type="INSTRUCTION" missed="96" covered="0"/><counter type="BRANCH" missed="12" covered="0"/><counter type="LINE" missed="19" covered="0"/><counter type="COMPLEXITY" missed="7" covered="0"/><counter type="METHOD" missed="1" covered="0"/></method><counter type="INSTRUCTION" missed="533" covered="35"/><counter type="BRANCH" missed="68" covered="6"/><counter type="LINE" missed="101" covered="11"/><counter type="COMPLEXITY" missed="59" covered="4"/><counter type="METHOD" missed="23" covered="3"/><counter type="CLASS" missed="0" covered="1"/></class>
+<sourcefile name="UtilAccounting.java">
+<line nr="57" mi="2" ci="0" mb="0" cb="0"/>
+<line nr="60" mi="30" ci="0" mb="0" cb="0"/>
+<line nr="61" mi="1" ci="0" mb="0" cb="0"/>
+<line nr="62" mi="3" ci="0" mb="0" cb="0"/>
+<line nr="63" mi="1" ci="0" mb="0" cb="0"/>
+<line nr="64" mi="9" ci="0" mb="0" cb="0"/>
+<line nr="66" mi="1" ci="0" mb="0" cb="0"/>
+<line nr="69" mi="2" ci="0" mb="2" cb="0"/>
+<line nr="71" mi="23" ci="0" mb="0" cb="0"/>
+<line nr="72" mi="3" ci="0" mb="0" cb="0"/>
+<line nr="73" mi="1" ci="0" mb="0" cb="0"/>
+<line nr="74" mi="8" ci="0" mb="0" cb="0"/>
+<line nr="76" mi="1" ci="0" mb="0" cb="0"/>
+<line nr="80" mi="2" ci="0" mb="2" cb="0"/>
+<line nr="81" mi="10" ci="0" mb="0" cb="0"/>
+<line nr="89" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="100" mi="6" ci="0" mb="0" cb="0"/>
+<line nr="104" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="105" mi="3" ci="0" mb="0" cb="0"/>
+<line nr="106" mi="2" ci="0" mb="0" cb="0"/>
+<line nr="110" mi="6" ci="0" mb="0" cb="0"/>
+<line nr="111" mi="7" ci="0" mb="0" cb="0"/>
+<line nr="112" mi="10" ci="0" mb="2" cb="0"/>
+<line nr="113" mi="3" ci="0" mb="0" cb="0"/>
+<line nr="114" mi="1" ci="0" mb="0" cb="0"/>
+<line nr="115" mi="1" ci="0" mb="0" cb="0"/>
+<line nr="123" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="126" mi="5" ci="0" mb="2" cb="0"/>
+<line nr="127" mi="12" ci="0" mb="4" cb="0"/>
+<line nr="136" mi="2" ci="0" mb="2" cb="0"/>
+<line nr="137" mi="2" ci="0" mb="0" cb="0"/>
+<line nr="140" mi="5" ci="0" mb="0" cb="0"/>
+<line nr="141" mi="2" ci="0" mb="2" cb="0"/>
+<line nr="142" mi="8" ci="0" mb="0" cb="0"/>
+<line nr="145" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="148" mi="12" ci="0" mb="4" cb="0"/>
+<line nr="153" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="157" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="161" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="169" mi="2" ci="2" mb="1" cb="1"/>
+<line nr="172" mi="0" ci="6" mb="0" cb="2"/>
+<line nr="173" mi="0" ci="2" mb="0" cb="0"/>
+<line nr="177" mi="0" ci="4" mb="0" cb="0"/>
+<line nr="180" mi="7" ci="3" mb="3" cb="1"/>
+<line nr="181" mi="6" ci="1" mb="2" cb="0"/>
+<line nr="189" mi="0" ci="2" mb="1" cb="1"/>
+<line nr="190" mi="2" ci="0" mb="0" cb="0"/>
+<line nr="193" mi="0" ci="5" mb="0" cb="0"/>
+<line nr="194" mi="0" ci="2" mb="1" cb="1"/>
+<line nr="195" mi="8" ci="0" mb="0" cb="0"/>
+<line nr="198" mi="0" ci="4" mb="0" cb="0"/>
+<line nr="203" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="207" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="211" mi="0" ci="4" mb="0" cb="0"/>
+<line nr="215" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="219" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="223" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="227" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="231" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="240" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="241" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="244" mi="9" ci="0" mb="4" cb="0"/>
+<line nr="245" mi="12" ci="0" mb="4" cb="0"/>
+<line nr="253" mi="2" ci="0" mb="2" cb="0"/>
+<line nr="254" mi="2" ci="0" mb="0" cb="0"/>
+<line nr="257" mi="5" ci="0" mb="0" cb="0"/>
+<line nr="258" mi="2" ci="0" mb="2" cb="0"/>
+<line nr="259" mi="8" ci="0" mb="0" cb="0"/>
+<line nr="262" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="265" mi="7" ci="0" mb="2" cb="0"/>
+<line nr="266" mi="5" ci="0" mb="2" cb="0"/>
+<line nr="271" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="275" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="279" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="283" mi="2" ci="0" mb="0" cb="0"/>
+<line nr="284" mi="3" ci="0" mb="0" cb="0"/>
+<line nr="285" mi="8" ci="0" mb="0" cb="0"/>
+<line nr="286" mi="6" ci="0" mb="0" cb="0"/>
+<line nr="287" mi="6" ci="0" mb="0" cb="0"/>
+<line nr="288" mi="7" ci="0" mb="0" cb="0"/>
+<line nr="289" mi="3" ci="0" mb="0" cb="0"/>
+<line nr="290" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="291" mi="16" ci="0" mb="0" cb="0"/>
+<line nr="292" mi="3" ci="0" mb="0" cb="0"/>
+<line nr="293" mi="2" ci="0" mb="2" cb="0"/>
+<line nr="294" mi="2" ci="0" mb="0" cb="0"/>
+<line nr="296" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="297" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="298" mi="14" ci="0" mb="8" cb="0"/>
+<line nr="299" mi="2" ci="0" mb="2" cb="0"/>
+<line nr="300" mi="7" ci="0" mb="0" cb="0"/>
+<line nr="301" mi="1" ci="0" mb="0" cb="0"/>
+<line nr="303" mi="2" ci="0" mb="0" cb="0"/>
+<line nr="307" mi="2" ci="0" mb="0" cb="0"/>
+<line nr="308" mi="3" ci="0" mb="0" cb="0"/>
+<line nr="309" mi="8" ci="0" mb="0" cb="0"/>
+<line nr="310" mi="6" ci="0" mb="0" cb="0"/>
+<line nr="311" mi="6" ci="0" mb="0" cb="0"/>
+<line nr="312" mi="7" ci="0" mb="0" cb="0"/>
+<line nr="313" mi="3" ci="0" mb="0" cb="0"/>
+<line nr="314" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="315" mi="16" ci="0" mb="0" cb="0"/>
+<line nr="316" mi="3" ci="0" mb="0" cb="0"/>
+<line nr="317" mi="2" ci="0" mb="2" cb="0"/>
+<line nr="318" mi="2" ci="0" mb="0" cb="0"/>
+<line nr="320" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="321" mi="4" ci="0" mb="0" cb="0"/>
+<line nr="322" mi="14" ci="0" mb="8" cb="0"/>
+<line nr="323" mi="2" ci="0" mb="2" cb="0"/>
+<line nr="324" mi="7" ci="0" mb="0" cb="0"/>
+<line nr="325" mi="1" ci="0" mb="0" cb="0"/>
+<line nr="327" mi="2" ci="0" mb="0" cb="0"/><counter type="INSTRUCTION" missed="533" covered="35"/><counter type="BRANCH" missed="68" covered="6"/><counter type="LINE" missed="101" covered="11"/><counter type="COMPLEXITY" missed="59" covered="4"/><counter type="METHOD" missed="23" covered="3"/><counter type="CLASS" missed="0" covered="1"/></sourcefile><counter type="INSTRUCTION" missed="533" covered="35"/><counter type="BRANCH" missed="68" covered="6"/><counter type="LINE" missed="101" covered="11"/><counter type="COMPLEXITY" missed="59" covered="4"/><counter type="METHOD" missed="23" covered="3"/><counter type="CLASS" missed="0" covered="1"/>
+</package><counter type="INSTRUCTION" missed="533" covered="35"/><counter type="BRANCH" missed="68" covered="6"/><counter type="LINE" missed="101" covered="11"/><counter type="COMPLEXITY" missed="59" covered="4"/><counter type="METHOD" missed="23" covered="3"/><counter type="CLASS" missed="0" covered="1"/></report>

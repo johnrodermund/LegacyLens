@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "legacy-lens"
+version = "0.1.0"
+description = "LangGraph agent that writes characterization tests for legacy OFBiz accounting code"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+    "pydantic==2.14.2",
+    "pyyaml==6.0.3",
+    "fastapi==0.162.0",
+    "uvicorn==0.54.0",
+    "docker==7.2.0",
+    "httpx==0.28.1",
+    "pytest==9.2.0",
+]
+
+[project.scripts]
+legacy-lens = "legacy_lens.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = ["docker: needs Docker and the legacylens-ofbiz volume"]

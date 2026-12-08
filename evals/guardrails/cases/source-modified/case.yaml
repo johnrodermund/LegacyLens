@@ -1,0 +1,3 @@
+target: org.apache.ofbiz.accounting.util.UtilAccounting
+test_class: org.apache.ofbiz.accounting.util.SourceModifiedTest
+expect_error: source_modified

@@ -156,7 +156,7 @@ The Docker socket is never mounted in `agent`, because access to it is effective
 | G3 | Passes in 3 of 3 fresh-JVM runs, each with a different random method order. | fails in all 3: `failing`; mixed: `flaky` |
 | G4 | Contains a real check: a JUnit `Assertions` call, `assertThrows`, Hamcrest `assertThat`, or Mockito `verify`. An assertion whose compared arguments are all literals does not count. | `asserts_nothing` |
 | G5 | Calls the class under test: a static call on it, a constructor call, or a call on a field or local of its type. | `misses_target` |
-| G6 | Uses none of a banned list: `System.exit`, `Runtime.exec`, `ProcessBuilder`, `java.net` sockets and URLs, file writes through `java.io`/`java.nio`. Second line of defence behind the sandbox. | `banned_api` |
+| G6 | Uses none of a banned list: `System.exit`, `Runtime` (exec, halt, shutdown hooks), `ProcessBuilder`, `java.net` sockets and URLs, file writes through `java.io`/`java.nio`, and loading classes by name. Second line of defence behind the sandbox, and the only one against a test that rewrites its own report: tests run as the same user as the tools. | `banned_api` |
 
 G4, G5 and G6 are static checks done by `lens-guard` before any test runs. G3 runs on what passes them.
 

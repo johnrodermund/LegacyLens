@@ -1,0 +1,16 @@
+ofbiz_commit: ed7d8095d378beb8f81285f69e8890bb8bc1fd74
+seed: 20261102
+dev:
+- org.apache.ofbiz.accounting.GlEvents
+- org.apache.ofbiz.accounting.finaccount.FinAccountServices
+- org.apache.ofbiz.accounting.invoice.InvoiceWorker
+- org.apache.ofbiz.accounting.payment.BillingAccountWorker
+- org.apache.ofbiz.accounting.payment.PaymentWorker
+- org.apache.ofbiz.accounting.util.UtilAccounting
+holdout:
+- org.apache.ofbiz.accounting.agreement.AgreementServices
+- org.apache.ofbiz.accounting.finaccount.FinAccountProductServices
+- org.apache.ofbiz.accounting.tax.TaxAuthorityServices
+dropped:
+  org.apache.ofbiz.accounting.ledger.GeneralLedgerServices: fewer_than_20_mutants
+  org.apache.ofbiz.accounting.period.PeriodServices: fewer_than_20_mutants

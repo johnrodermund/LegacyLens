@@ -1,0 +1,7 @@
+target: org.apache.ofbiz.accounting.util.UtilAccounting
+test_class: org.apache.ofbiz.accounting.util.GoodPaymentTypesTest
+expect:
+  noPaymentIsOfNoType: kept
+  matchesItsOwnType: kept
+  matchesAGrandparentType: kept
+  aMissingTypeIsAnError: kept

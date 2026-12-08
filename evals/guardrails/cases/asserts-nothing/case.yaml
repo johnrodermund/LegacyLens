@@ -1,0 +1,5 @@
+target: org.apache.ofbiz.accounting.util.UtilAccounting
+test_class: org.apache.ofbiz.accounting.util.AssertsNothingTest
+expect:
+  callsTheTargetAndLooksAway: asserts_nothing
+  checksTheResult: kept
